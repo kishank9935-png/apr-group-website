@@ -1,0 +1,86 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "trailingSlash": true,
+  "redirects": [
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/about.html",
+      "destination": "/about-us/",
+      "permanent": true
+    },
+    {
+      "source": "/projects.html",
+      "destination": "/projects/",
+      "permanent": true
+    },
+    {
+      "source": "/gallery.html",
+      "destination": "/gallery/",
+      "permanent": true
+    },
+    {
+      "source": "/blog.html",
+      "destination": "/blog/",
+      "permanent": true
+    },
+    {
+      "source": "/contact.html",
+      "destination": "/contact-us/",
+      "permanent": true
+    },
+    {
+      "source": "/project-rajpura.html",
+      "destination": "/projects/rajpura-phase-1/",
+      "permanent": true
+    },
+    {
+      "source": "/project-kanshraipur.html",
+      "destination": "/projects/kanshraipur/",
+      "permanent": true
+    },
+    {
+      "source": "/project-ugapur.html",
+      "destination": "/projects/ugapur-bhadohi/",
+      "permanent": true
+    },
+    {
+      "source": "/project-chauri.html",
+      "destination": "/projects/chauri-bazar/",
+      "permanent": true
+    },
+    {
+      "source": "/project-gosai.html",
+      "destination": "/projects/gosai-bazar-gyanpur/",
+      "permanent": true
+    },
+    {
+      "source": "/project-parjapatpur.html",
+      "destination": "/projects/parjapatpur-bhadohi/",
+      "permanent": true
+    }
+  ],
+  "headers": [
+    {
+      "source": "/images/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/(css|js)/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800, stale-while-revalidate=86400"
+        }
+      ]
+    }
+  ]
+}

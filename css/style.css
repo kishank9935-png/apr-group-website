@@ -266,6 +266,16 @@ nav li.open .sub {
   flex-shrink: 0;
 }
 
+.acts .btn-sm {
+  flex: 0 0 104px;
+  width: 104px;
+  min-width: 104px;
+  height: 38px;
+  padding: 0 8px;
+  font-size: 13px;
+  justify-content: center;
+}
+
 /* Consistent Button System */
 .btn {
   display: inline-flex;
@@ -325,13 +335,18 @@ nav li.open .sub {
   background: var(--teal-hover);
 }
 
-.btn-wa {
+.btn-wa,
+a.btn-wa,
+.article-body a.btn-wa {
   background: var(--wa);
   color: #FFFFFF;
+  text-decoration: none;
 }
 
-.btn-wa:hover {
+.btn-wa:hover,
+a.btn-wa:hover {
   background: var(--wa-hover);
+  color: #FFFFFF;
 }
 
 .btn-soft {
@@ -1138,10 +1153,14 @@ textarea {
   margin-bottom: 7px;
 }
 
-.article-body a {
+.article-body a:not(.btn) {
   color: var(--brand);
   font-weight: 600;
   text-decoration: underline;
+}
+
+.article-body a.btn {
+  text-decoration: none;
 }
 
 .article-meta {
@@ -1352,6 +1371,17 @@ tr:last-child td {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
+}
+
+.ci-actions-eq {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ci-actions-eq .btn {
+  width: 100%;
+  height: 44px;
 }
 
 .two-eq > .box form {

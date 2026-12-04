@@ -1,0 +1,10 @@
+{
+  "name": "apr-group-website",
+  "version": "2.1.0",
+  "private": true,
+  "type": "module",
+  "description": "APR Group of Company Pvt. Ltd. residential plotting website with Google Reviews synchronization",
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

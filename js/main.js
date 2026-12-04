@@ -515,4 +515,108 @@
       if (e.key === 'ArrowRight') openAt(idx + 1);
     });
   }
+
+  // Google Reviews Live Sync, Horizontal Scroll & /reviews/ Page Filtering
+  function escHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function starsHtml(count) {
+    var s = Math.max(1, Math.min(5, Number(count) || 5));
+    return '★★★★★'.slice(0, s);
+  }
+
+  function initials(name) {
+    var parts = String(name || 'G').trim().split(/\s+/);
+    return (parts[0][0] || 'G').toUpperCase() + (parts[1] ? parts[1][0].toUpperCase() : '');
+  }
+
+  function renderReviewCardHtml(r) {
+    var avatar = r.photoUri
+      ? '<span class="rev-avatar"><img src="' + escHtml(r.photoUri) + '" alt="' + escHtml(r.name) + '" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.textContent=\'' + escHtml(initials(r.name)) + '\'"></span>'
+      : '<span class="rev-avatar" aria-hidden="true">' + escHtml(initials(r.name)) + '</span>';
+    var metaLine = [r.meta || 'Google Reviewer', r.date || 'Google Maps'].filter(Boolean).join(' · ');
+    return (
+      '<article class="rev-card" data-stars="' + Number(r.stars || 5) + '">' +
+      '<div class="rev-top">' +
+      '<div class="rev-author">' + avatar +
+      '<div><div class="rev-name">' + escHtml(r.name) + '</div><div class="rev-meta">' + escHtml(metaLine) + '</div></div></div>' +
+      '<span class="rev-stars" aria-label="' + Number(r.stars || 5) + ' stars" style="font-size:14px">' + starsHtml(r.stars) + '</span>' +
+      '</div>' +
+      '<p>' + escHtml(r.text) + '</p>' +
+      '</article>'
+    );
+  }
+
+  var revTrack = $('rev-track');
+  var revAll = $('reviews-all');
+
+  if ($('rev-prev') && revTrack) {
+    $('rev-prev').addEventListener('click', function () {
+      revTrack.scrollBy({ left: -360, behavior: 'smooth' });
+    });
+  }
+  if ($('rev-next') && revTrack) {
+    $('rev-next').addEventListener('click', function () {
+      revTrack.scrollBy({ left: 360, behavior: 'smooth' });
+    });
+  }
+
+  if (revTrack || revAll) {
+    var syncedReviews = [];
+    var currentStarFilter = 'all';
+    var currentSort = 'newest';
+
+    function renderAllPageReviews() {
+      if (!revAll) return;
+      var list = syncedReviews.slice();
+      if (currentStarFilter !== 'all') {
+        var targetStar = Number(currentStarFilter);
+        list = list.filter(function (r) { return Number(r.stars) === targetStar; });
+      }
+      if (currentSort === 'highest') {
+        list.sort(function (a, b) { return Number(b.stars) - Number(a.stars); });
+      } else if (currentSort === 'oldest') {
+        list.reverse();
+      }
+      revAll.innerHTML = list.length
+        ? list.map(renderReviewCardHtml).join('')
+        : '<p class="lead">No customer reviews match the selected rating filter yet.</p>';
+    }
+
+    document.querySelectorAll('[data-rev-filter]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        document.querySelectorAll('[data-rev-filter]').forEach(function (b) { b.classList.remove('on'); });
+        btn.classList.add('on');
+        currentStarFilter = btn.dataset.revFilter || 'all';
+        renderAllPageReviews();
+      });
+    });
+
+    if ($('rev-sort')) {
+      $('rev-sort').addEventListener('change', function () {
+        currentSort = $('rev-sort').value || 'newest';
+        renderAllPageReviews();
+      });
+    }
+
+    fetch('/api/reviews', { headers: { Accept: 'application/json' } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        if (!data || !Array.isArray(data.reviews) || !data.reviews.length) return;
+        syncedReviews = data.reviews;
+        if ($('rev-rating-val')) $('rev-rating-val').textContent = Number(data.rating).toFixed(1) + ' / 5.0';
+        if ($('rev-count-val')) $('rev-count-val').textContent = String(data.totalReviews) + ' Google Reviews';
+        if ($('rev-sync-status')) {
+          var modeLabel = data.syncMode === 'google-places-api-live' ? 'Live Google Sync Active' : 'Verified Google Profile';
+          var dt = data.syncedAt ? new Date(data.syncedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+          $('rev-sync-status').innerHTML = '<span class="rev-dot" aria-hidden="true"></span><span>' + escHtml(modeLabel) + (dt ? ' · Synced ' + escHtml(dt) : '') + '</span>';
+        }
+        if (revTrack) revTrack.innerHTML = data.reviews.map(renderReviewCardHtml).join('');
+        if (revAll) renderAllPageReviews();
+      })
+      .catch(function () {});
+  }
 })();

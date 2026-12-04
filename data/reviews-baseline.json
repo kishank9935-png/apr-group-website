@@ -1,0 +1,71 @@
+{
+  "placeId": "ChIJgVOK7QDdjzkRQ2d0h1MVp88",
+  "placeName": "APR GROUP OF COMPANY",
+  "rating": 5.0,
+  "totalReviews": 6,
+  "googleMapsUrl": "https://www.google.com/maps/place/APR+GROUP+OF+COMPANY/@25.378369,82.5652377,17z/data=!4m16!1m9!3m8!1s0x398fdd00ed8a5381:0xcfa7155387746743!2sAPR+GROUP+OF+COMPANY!8m2!3d25.378369!4d82.5652377!9m1!1b1!16s%2Fg%2F11_081lhsj!3m5!1s0x398fdd00ed8a5381:0xcfa7155387746743!8m2!3d25.378369!4d82.5652377!16s%2Fg%2F11_081lhsj",
+  "writeReviewUrl": "https://search.google.com/local/writereview?placeid=ChIJgVOK7QDdjzkRQ2d0h1MVp88",
+  "baselineCapturedAt": "2026-12-01T00:00:00Z",
+  "reviews": [
+    {
+      "id": "baseline-manish-saroj",
+      "name": "Manish Saroj",
+      "meta": "1 review",
+      "stars": 5,
+      "date": "1 week ago",
+      "publishTime": "2026-11-23T00:00:00Z",
+      "text": "I found best real estate company in bhadohi highly recommended. Apr is the second name of trust",
+      "source": "Google Maps"
+    },
+    {
+      "id": "baseline-jay-prakash",
+      "name": "Jay Prakash",
+      "meta": "Local Guide · 28 reviews",
+      "stars": 5,
+      "date": "1 week ago",
+      "publishTime": "2026-11-23T00:00:00Z",
+      "text": "APR Group ek trusted naam hai! Inki team kaafi professional hai, dealing transparent hai aur commitment zabardast hai. Property investment ke liye ek best choice. Highly recommended!",
+      "source": "Google Maps"
+    },
+    {
+      "id": "baseline-dheerajs-maurya",
+      "name": "Dheerajs Maurya",
+      "meta": "11 reviews",
+      "stars": 5,
+      "date": "1 week ago",
+      "publishTime": "2026-11-23T00:00:00Z",
+      "text": "Top realestet company in bhadohi 👍 भरोसा मतलब ए. पी. आर. ग्रुप …",
+      "source": "Google Maps"
+    },
+    {
+      "id": "baseline-anand-kumar",
+      "name": "Anand Kumar",
+      "meta": "4 reviews",
+      "stars": 5,
+      "date": "6 days ago",
+      "publishTime": "2026-11-24T00:00:00Z",
+      "text": "very best company in bhadohi",
+      "source": "Google Maps"
+    },
+    {
+      "id": "baseline-shambhu-bind",
+      "name": "Shambhu Bind",
+      "meta": "2 reviews",
+      "stars": 5,
+      "date": "1 week ago",
+      "publishTime": "2026-11-23T00:00:00Z",
+      "text": "Best real estate company in Bhadohi",
+      "source": "Google Maps"
+    },
+    {
+      "id": "baseline-arvind-pal",
+      "name": "Arvind Pal",
+      "meta": "1 review",
+      "stars": 5,
+      "date": "1 week ago",
+      "publishTime": "2026-11-23T00:00:00Z",
+      "text": "Rated 5 out of 5 stars on Google Maps.",
+      "source": "Google Maps"
+    }
+  ]
+}

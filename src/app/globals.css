@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+:root {
+  --apr-navy: #123B68;
+  --apr-ocean: #2785A8;
+  --apr-teal: #168C91;
+  --apr-sage: #43877D;
+  --apr-dark: #0a1f3d;
+  --apr-bg: #f8fafc;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    background-color: var(--apr-bg);
+    color: #1e293b;
+    font-family: 'Plus Jakarta Sans', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+}
+
+.apr-gradient-hero {
+  background: linear-gradient(135deg, #0b2244 0%, #123B68 48%, #168C91 100%);
+}
+
+.pb-gradient-hero {
+  background: linear-gradient(135deg, #123B68 0%, #2785A8 55%, #168C91 100%);
+}
+
+.apr-card-shadow {
+  box-shadow: 0 10px 25px -5px rgba(18, 59, 104, 0.08), 0 4px 10px -6px rgba(18, 59, 104, 0.05);
+}

@@ -33,7 +33,7 @@ export default function SiteFooter() {
               <li><Link href="/property-bazaar/dashboard/" className="hover:text-teal-300 transition">Seller Dashboard</Link></li>
               <li><Link href="/property-bazaar/login/" className="hover:text-teal-300 transition">Seller Login</Link></li>
               <li><Link href="/property-bazaar/signup/" className="hover:text-teal-300 transition">Seller Registration</Link></li>
-              <li><Link href="/property-bazaar/#public-calculator" className="hover:text-teal-300 transition">Public Price Calculator</Link></li>
+              <li><Link href="/admin/property-bazaar/login/" className="hover:text-teal-300 transition">Admin Panel</Link></li>
             </ul>
           </div>
 

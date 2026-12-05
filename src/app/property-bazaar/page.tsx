@@ -18,7 +18,6 @@ import {
 } from 'lucide-react';
 import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
-import PublicPriceCalculator from '@/components/PublicPriceCalculator';
 import PropertyGridWithCallback from '@/components/PropertyGridWithCallback';
 import {
   getBhadohiLocations,
@@ -154,7 +153,7 @@ export default async function PropertyBazaarHomePage() {
                   className="w-full h-11 rounded-lg bg-[#123B68] hover:bg-[#2785A8] text-white font-bold text-sm inline-flex items-center justify-center gap-2 transition"
                 >
                   <Search className="w-4 h-4" />
-                  <span>Search Bhadohi</span>
+                  <span>Search Property</span>
                 </button>
               </div>
             </form>
@@ -217,11 +216,6 @@ export default async function PropertyBazaarHomePage() {
               ))}
             </div>
           </div>
-        </section>
-
-        {/* Public Property Price Calculator */}
-        <section className="py-14 max-w-7xl mx-auto px-4 sm:px-6">
-          <PublicPriceCalculator />
         </section>
 
         {/* How It Works & Seller CTA */}

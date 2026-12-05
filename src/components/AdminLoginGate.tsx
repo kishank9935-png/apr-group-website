@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ShieldAlert, Lock, KeyRound } from 'lucide-react';
 import HCaptchaWidget from '@/components/HCaptchaWidget';
@@ -49,6 +50,7 @@ export default function AdminLoginGate({ deniedReason }: { deniedReason?: string
           setLoading(false);
           return;
         }
+        router.push('/admin/property-bazaar/');
         router.refresh();
       } else {
         const origin = window.location.origin;
@@ -188,6 +190,12 @@ export default function AdminLoginGate({ deniedReason }: { deniedReason?: string
             )}
           </form>
         )}
+
+        <div className="pt-4 border-t border-slate-100 text-center">
+          <Link href="/property-bazaar/" className="text-xs font-semibold text-slate-500 hover:text-[#123B68]">
+            ← Return to Property Bazaar
+          </Link>
+        </div>
       </div>
     </div>
   );

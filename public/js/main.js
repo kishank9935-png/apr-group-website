@@ -63,7 +63,7 @@
 
     document.addEventListener('click', function (e) {
       if (
-        window.innerWidth <= 1160 &&
+        window.innerWidth <= 1240 &&
         nav.classList.contains('open') &&
         !nav.contains(e.target) &&
         !bg.contains(e.target)
@@ -76,7 +76,7 @@
 
   if (pm && pm.firstElementChild) {
     pm.firstElementChild.addEventListener('click', function (e) {
-      if (window.innerWidth <= 1160 && !pm.classList.contains('open')) {
+      if (window.innerWidth <= 1240 && !pm.classList.contains('open')) {
         e.preventDefault();
         pm.classList.add('open');
       }

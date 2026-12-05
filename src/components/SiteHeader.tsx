@@ -245,8 +245,8 @@ export default function SiteHeader({ showBazaarSubnav = false }: SiteHeaderProps
         {/* Optional Secondary Property Bazaar Subnav */}
         {showBazaarSubnav && (
           <div className="bg-[#123B68] text-white border-t border-white/10">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex items-center justify-between gap-3 overflow-x-auto text-xs font-semibold">
-              <div className="flex items-center gap-1 sm:gap-2 whitespace-nowrap">
+            <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex items-center justify-between gap-2 text-xs font-semibold">
+              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-1 sm:gap-2 w-full md:w-auto">
                 <Link
                   href="/property-bazaar/"
                   className={`px-3 py-1.5 rounded-md transition ${

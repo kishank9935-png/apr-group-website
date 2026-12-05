@@ -66,10 +66,10 @@ export default function SiteHeader({ showBazaarSubnav = false }: SiteHeaderProps
           </a>
 
           {/* Desktop Navigation */}
-          <nav className="hidden lg:flex items-center gap-1" aria-label="Main Navigation">
+          <nav className="hidden xl:flex items-center gap-0.5 flex-nowrap" aria-label="Main Navigation">
             <a
               href="/"
-              className={`px-3 py-2 rounded-lg text-sm font-semibold transition ${
+              className={`px-2.5 py-2 rounded-lg text-[13.5px] font-semibold whitespace-nowrap transition ${
                 pathname === '/'
                   ? 'text-[#2785A8] bg-sky-50'
                   : 'text-[#123B68] hover:text-[#2785A8] hover:bg-slate-50'
@@ -80,16 +80,16 @@ export default function SiteHeader({ showBazaarSubnav = false }: SiteHeaderProps
 
             <a
               href="/about-us/"
-              className="px-3 py-2 rounded-lg text-sm font-semibold text-[#123B68] hover:text-[#2785A8] hover:bg-slate-50 transition"
+              className="px-2.5 py-2 rounded-lg text-[13.5px] font-semibold text-[#123B68] hover:text-[#2785A8] hover:bg-slate-50 whitespace-nowrap transition"
             >
               About Us
             </a>
 
             {/* APR Projects Dropdown */}
-            <div className="relative group">
+            <div className="relative group shrink-0">
               <a
                 href="/projects/"
-                className="inline-flex items-center gap-1 px-3 py-2 rounded-lg text-sm font-semibold text-[#123B68] hover:text-[#2785A8] hover:bg-slate-50 transition"
+                className="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg text-[13.5px] font-semibold text-[#123B68] hover:text-[#2785A8] hover:bg-slate-50 whitespace-nowrap transition"
               >
                 <span>Our Projects</span>
                 <ChevronDown className="w-3.5 h-3.5 transition-transform group-hover:rotate-180" />
@@ -113,10 +113,10 @@ export default function SiteHeader({ showBazaarSubnav = false }: SiteHeaderProps
             </div>
 
             {/* Property Bazaar Dropdown */}
-            <div className="relative group">
+            <div className="relative group shrink-0">
               <Link
                 href="/property-bazaar/"
-                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-bold transition ${
+                className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-[13.5px] font-bold whitespace-nowrap transition ${
                   isBazaar
                     ? 'bg-[#123B68] text-white shadow-sm'
                     : 'bg-teal-50 text-[#168C91] border border-teal-200 hover:bg-[#168C91] hover:text-white'
@@ -162,25 +162,25 @@ export default function SiteHeader({ showBazaarSubnav = false }: SiteHeaderProps
 
             <a
               href="/gallery/"
-              className="px-3 py-2 rounded-lg text-sm font-semibold text-[#123B68] hover:text-[#2785A8] hover:bg-slate-50 transition"
+              className="px-2.5 py-2 rounded-lg text-[13.5px] font-semibold text-[#123B68] hover:text-[#2785A8] hover:bg-slate-50 whitespace-nowrap transition"
             >
               Gallery
             </a>
             <a
               href="/reviews/"
-              className="px-3 py-2 rounded-lg text-sm font-semibold text-[#123B68] hover:text-[#2785A8] hover:bg-slate-50 transition"
+              className="px-2.5 py-2 rounded-lg text-[13.5px] font-semibold text-[#123B68] hover:text-[#2785A8] hover:bg-slate-50 whitespace-nowrap transition"
             >
               Reviews
             </a>
             <a
               href="/blog/"
-              className="px-3 py-2 rounded-lg text-sm font-semibold text-[#123B68] hover:text-[#2785A8] hover:bg-slate-50 transition"
+              className="px-2.5 py-2 rounded-lg text-[13.5px] font-semibold text-[#123B68] hover:text-[#2785A8] hover:bg-slate-50 whitespace-nowrap transition"
             >
               Blog
             </a>
             <a
               href="/contact-us/"
-              className="px-3 py-2 rounded-lg text-sm font-semibold text-[#123B68] hover:text-[#2785A8] hover:bg-slate-50 transition"
+              className="px-2.5 py-2 rounded-lg text-[13.5px] font-semibold text-[#123B68] hover:text-[#2785A8] hover:bg-slate-50 whitespace-nowrap transition"
             >
               Contact
             </a>
@@ -226,7 +226,7 @@ export default function SiteHeader({ showBazaarSubnav = false }: SiteHeaderProps
 
             <button
               onClick={() => setDrawerOpen(true)}
-              className="lg:hidden p-2.5 rounded-lg bg-slate-100 text-[#123B68] hover:bg-slate-200"
+              className="xl:hidden p-2.5 rounded-lg bg-slate-100 text-[#123B68] hover:bg-slate-200"
               aria-label="Open Navigation Menu"
             >
               <Menu className="w-5 h-5" />
@@ -288,7 +288,7 @@ export default function SiteHeader({ showBazaarSubnav = false }: SiteHeaderProps
 
       {/* Mobile Drawer */}
       {drawerOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden">
+        <div className="fixed inset-0 z-50 xl:hidden">
           <div
             className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs"
             onClick={() => setDrawerOpen(false)}

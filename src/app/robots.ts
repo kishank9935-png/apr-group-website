@@ -11,9 +11,11 @@ export default function robots(): MetadataRoute.Robots {
         disallow: [
           '/admin/',
           '/api/',
+          '/auth/',
           '/property-bazaar/dashboard/',
           '/property-bazaar/login/',
           '/property-bazaar/signup/',
+          '/property-bazaar/reset-password/',
           '/property-submitted/',
         ],
       },

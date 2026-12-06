@@ -70,7 +70,7 @@ export default async function SellPropertyPage() {
           </span>
           <h1 className="text-3xl font-extrabold text-[#123B68]">Sell or List Your Property</h1>
           <p className="text-sm text-slate-500 mt-1">
-            Submit your property securely. Every listing is reviewed by our Admin team before going live on Buy Now.
+            Submit your property securely. Every listing is reviewed by our Admin team before going live on Buy.
           </p>
         </div>
 

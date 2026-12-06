@@ -33,7 +33,9 @@ export default async function SellerDashboardPage() {
       .single(),
     supabase
       .from('properties')
-      .select('*, category:property_categories(name), images:property_images(public_url,is_primary)')
+      .select(
+        'id, property_code, slug, title, category_id, listing_type, description, area_value, area_unit, locality, pin_code, public_location_summary, status, availability, rejection_reason, admin_feedback, submitted_at, approved_at, category:property_categories(name), images:property_images(public_url,is_primary)'
+      )
       .eq('seller_id', auth.user.id)
       .neq('status', 'deleted')
       .order('submitted_at', { ascending: false }),

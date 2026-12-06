@@ -6,11 +6,9 @@ import Link from 'next/link';
 import {
   LayoutDashboard,
   Building2,
-  Calculator as CalcIcon,
-  BadgeIndianRupee,
+  Handshake,
   PhoneCall,
   Users,
-  MapPin,
   MessageSquareHeart,
   FileBarChart2,
   Download,
@@ -22,11 +20,12 @@ import {
   X,
   ExternalLink,
   Trash2,
+  PlusCircle,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { ENQUIRY_STATUSES, SITE_CONFIG, formatINR } from '@/lib/constants';
 import AdminPropertyInspector from '@/components/AdminPropertyInspector';
-import AdminMobileCalculator from '@/components/AdminMobileCalculator';
+import AdminAddPropertyModal from '@/components/AdminAddPropertyModal';
 
 type AdminTab =
   | 'overview'
@@ -34,10 +33,8 @@ type AdminTab =
   | 'sellers'
   | 'enquiries'
   | 'deals'
-  | 'calculator'
   | 'feedback_reviews'
-  | 'catalog'
-  | 'reports_logs';
+  | 'reports';
 
 interface AdminDataset {
   properties: Array<Record<string, unknown>>;
@@ -48,15 +45,12 @@ interface AdminDataset {
   enquiries: Array<Record<string, unknown>>;
   enquiryActivity?: Array<Record<string, unknown>>;
   deals: Array<Record<string, unknown>>;
-  commissionRecords: Array<Record<string, unknown>>;
   sellers: Array<Record<string, unknown>>;
   categories: Array<Record<string, unknown>>;
   locations: Array<Record<string, unknown>>;
   feedback: Array<Record<string, unknown>>;
   reports: Array<Record<string, unknown>>;
   notifications: Array<Record<string, unknown>>;
-  activityLogs: Array<Record<string, unknown>>;
-  consents: Array<Record<string, unknown>>;
 }
 
 export default function AdminPanelClient({ adminEmail }: { adminEmail?: string }) {
@@ -68,10 +62,11 @@ export default function AdminPanelClient({ adminEmail }: { adminEmail?: string }
   const [busyMsg, setBusyMsg] = useState('');
   const [error, setError] = useState('');
 
-  // Property filters & inspection
+  // Property filters, inspector & Add modal
   const [propFilter, setPropFilter] = useState('all');
   const [propSearch, setPropSearch] = useState('');
   const [selectedPropId, setSelectedPropId] = useState<string | null>(null);
+  const [addModalOpen, setAddModalOpen] = useState(false);
 
   // Sellers search & drill-down
   const [sellerSearch, setSellerSearch] = useState('');
@@ -82,31 +77,16 @@ export default function AdminPanelClient({ adminEmail }: { adminEmail?: string }
   const [enqSearch, setEnqSearch] = useState('');
   const [enqNotesDraft, setEnqNotesDraft] = useState<Record<string, string>>({});
 
-  // Deal & Commission Calculator state
+  // Deal Management state (Manual prices only — no commission calculator)
   const [dealId, setDealId] = useState<string>('');
   const [dealPropId, setDealPropId] = useState<string>('');
   const [dealBuyerName, setDealBuyerName] = useState('');
   const [dealBuyerMobile, setDealBuyerMobile] = useState('');
-  const [dealOriginalPrice, setDealOriginalPrice] = useState('');
-  const [dealCommType, setDealCommType] = useState<'percentage' | 'fixed' | 'manual'>('percentage');
-  const [dealRatePct, setDealRatePct] = useState('2');
-  const [dealManualComm, setDealManualComm] = useState('');
-  const [dealFinalPublicPrice, setDealFinalPublicPrice] = useState('');
-  const [dealNegotiatedPrice, setDealNegotiatedPrice] = useState('');
+  const [dealAskingPrice, setDealAskingPrice] = useState('');
+  const [dealUpdatedPublicPrice, setDealUpdatedPublicPrice] = useState('');
+  const [dealFinalValue, setDealFinalValue] = useState('');
   const [dealStatus, setDealStatus] = useState<'active' | 'negotiation' | 'finalized' | 'cancelled'>('active');
-  const [dealPayStatus, setDealPayStatus] = useState<'not_due' | 'pending' | 'partially_paid' | 'paid' | 'waived'>('not_due');
-  const [dealPayDate, setDealPayDate] = useState('');
   const [dealNotes, setDealNotes] = useState('');
-  const [dealPayAmount, setDealPayAmount] = useState('');
-
-  // Catalog forms
-  const [newLocName, setNewLocName] = useState('');
-  const [newLocType, setNewLocType] = useState('Locality');
-  const [newLocPin, setNewLocPin] = useState('221401');
-  const [newCatName, setNewCatName] = useState('');
-
-  // Logs search
-  const [logSearch, setLogSearch] = useState('');
 
   const callAdminApi = useCallback(async (payload: Record<string, unknown>) => {
     const res = await fetch('/api/admin/action', {
@@ -168,6 +148,21 @@ export default function AdminPanelClient({ adminEmail }: { adminEmail?: string }
     }
   }
 
+  async function handleCreateAdminProperty(payload: {
+    property: Record<string, unknown>;
+    images: Array<{ storage_path: string; public_url: string }>;
+  }) {
+    const res = await callAdminApi({
+      action: 'create_admin_property',
+      property: payload.property,
+      images: payload.images,
+    });
+    await loadAll();
+    if (res?.property?.id) {
+      setSelectedPropId(String(res.property.id));
+    }
+  }
+
   async function openPrivateDocument(storagePath: string, documentId: string) {
     try {
       const res = await callAdminApi({
@@ -198,17 +193,6 @@ export default function AdminPanelClient({ adminEmail }: { adminEmail?: string }
     }
   }
 
-  // Commission Auto-Calc Preview
-  const origNum = Number(dealOriginalPrice) || 0;
-  const negNum = Number(dealNegotiatedPrice) || 0;
-  const pctNum = Number(dealRatePct) || 0;
-  const basisAmount = negNum > 0 ? negNum : origNum;
-  const computedCommission =
-    dealCommType === 'percentage'
-      ? Math.round((basisAmount * pctNum) / 100)
-      : Number(dealManualComm) || 0;
-  const suggestedPublicPrice = origNum + computedCommission;
-
   function selectPropertyForDeal(propId: string) {
     setDealPropId(propId);
     const priv = data?.privateDetails.find((p) => p.property_id === propId);
@@ -219,28 +203,24 @@ export default function AdminPanelClient({ adminEmail }: { adminEmail?: string }
       setDealId(String(existingDeal.id));
       setDealBuyerName(String(existingDeal.buyer_name || ''));
       setDealBuyerMobile(String(existingDeal.buyer_mobile || ''));
-      setDealOriginalPrice(String(existingDeal.seller_original_asking_price || ''));
-      setDealCommType(existingDeal.commission_type as 'percentage' | 'fixed' | 'manual');
-      setDealRatePct(String(existingDeal.commission_rate_percent || '2'));
-      setDealManualComm(String(existingDeal.apr_commission_amount || '0'));
-      setDealFinalPublicPrice(String(existingDeal.final_public_selling_price || ''));
-      setDealNegotiatedPrice(String(existingDeal.final_negotiated_deal_price || ''));
+      setDealAskingPrice(String(existingDeal.seller_original_asking_price || ''));
+      setDealUpdatedPublicPrice(String(existingDeal.final_public_selling_price || ''));
+      setDealFinalValue(String(existingDeal.final_negotiated_deal_price || ''));
       setDealStatus(existingDeal.deal_status as typeof dealStatus);
-      setDealPayStatus(existingDeal.commission_payment_status as typeof dealPayStatus);
-      setDealPayDate(String(existingDeal.commission_payment_date || ''));
       setDealNotes(String(existingDeal.internal_deal_notes || ''));
     } else {
       setDealId('');
       const ask = Number(priv?.original_asking_price || 0);
       setDealBuyerName('');
       setDealBuyerMobile('');
-      setDealOriginalPrice(String(ask));
-      setDealFinalPublicPrice(String(prop?.public_price || Math.round(ask * 1.02)));
-      setDealNegotiatedPrice('');
-      setDealManualComm('');
+      setDealAskingPrice(String(ask));
+      setDealUpdatedPublicPrice(
+        prop?.public_price !== null && prop?.public_price !== undefined
+          ? String(prop.public_price)
+          : String(ask)
+      );
+      setDealFinalValue('');
       setDealStatus('active');
-      setDealPayStatus('not_due');
-      setDealPayDate('');
       setDealNotes('');
     }
   }
@@ -248,7 +228,7 @@ export default function AdminPanelClient({ adminEmail }: { adminEmail?: string }
   async function saveDeal(e: React.FormEvent) {
     e.preventDefault();
     if (!dealPropId) return;
-    setBusyMsg('Saving deal & commission...');
+    setBusyMsg('Saving deal...');
     setError('');
     try {
       await callAdminApi({
@@ -258,21 +238,15 @@ export default function AdminPanelClient({ adminEmail }: { adminEmail?: string }
           property_id: dealPropId,
           buyer_name: dealBuyerName,
           buyer_mobile: dealBuyerMobile,
-          seller_original_asking_price: Number(dealOriginalPrice),
-          commission_type: dealCommType,
-          commission_rate_percent: pctNum,
-          apr_commission_amount: computedCommission,
-          final_public_selling_price: Number(dealFinalPublicPrice) || suggestedPublicPrice,
-          final_negotiated_deal_price: dealNegotiatedPrice ? Number(dealNegotiatedPrice) : null,
-          commission_earned_payable: dealStatus === 'finalized' ? computedCommission : 0,
+          seller_original_asking_price: Number(dealAskingPrice),
+          final_public_selling_price: dealUpdatedPublicPrice.trim()
+            ? Number(dealUpdatedPublicPrice)
+            : Number(dealAskingPrice),
+          final_negotiated_deal_price: dealFinalValue ? Number(dealFinalValue) : null,
           deal_status: dealStatus,
-          commission_payment_status: dealStatus === 'finalized' ? dealPayStatus : 'not_due',
-          commission_payment_date: dealPayDate || null,
           internal_deal_notes: dealNotes,
-          record_payment_amount: dealPayAmount ? Number(dealPayAmount) : 0,
         },
       });
-      setDealPayAmount('');
       await loadAll();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Deal save failed');
@@ -329,15 +303,6 @@ export default function AdminPanelClient({ adminEmail }: { adminEmail?: string }
     totalSellers: sellers.length,
     enquiries: enquiries.length,
     finalizedDeals: deals.filter((d) => d.deal_status === 'finalized').length,
-    commissionEarned: deals
-      .filter((d) => d.deal_status === 'finalized')
-      .reduce((acc, d) => acc + Number(d.commission_earned_payable || 0), 0),
-    commissionPending: deals
-      .filter((d) => d.deal_status === 'finalized' && d.commission_payment_status !== 'paid')
-      .reduce((acc, d) => acc + Number(d.commission_earned_payable || 0), 0),
-    commissionReceived: deals
-      .filter((d) => d.deal_status === 'finalized' && d.commission_payment_status === 'paid')
-      .reduce((acc, d) => acc + Number(d.commission_earned_payable || 0), 0),
   };
 
   const pSearch = propSearch.trim().toLowerCase();
@@ -346,13 +311,7 @@ export default function AdminPanelClient({ adminEmail }: { adminEmail?: string }
     if (!matchesStatus) return false;
     if (!pSearch) return true;
     const pv = privMap.get(String(p.id));
-    return [
-      p.property_code,
-      p.title,
-      p.locality,
-      pv?.seller_full_name,
-      pv?.seller_mobile,
-    ]
+    return [p.property_code, p.title, p.locality, pv?.seller_full_name, pv?.seller_mobile]
       .filter(Boolean)
       .some((v) => String(v).toLowerCase().includes(pSearch));
   });
@@ -384,15 +343,6 @@ export default function AdminPanelClient({ adminEmail }: { adminEmail?: string }
       .some((v) => String(v).toLowerCase().includes(eSearch));
   });
 
-  const lSearch = logSearch.trim().toLowerCase();
-  const filteredLogs = (data?.activityLogs || []).filter((log) =>
-    !lSearch
-      ? true
-      : `${log.action} ${log.entity_type} ${JSON.stringify(log.details)}`
-          .toLowerCase()
-          .includes(lSearch)
-  );
-
   const inspectedProp = selectedPropId ? propById.get(selectedPropId) || null : null;
   const inspectedPriv = selectedPropId ? privMap.get(selectedPropId) || null : null;
   const selectedSeller = selectedSellerId ? sellerById.get(selectedSellerId) || null : null;
@@ -410,11 +360,9 @@ export default function AdminPanelClient({ adminEmail }: { adminEmail?: string }
     { id: 'properties', label: 'Properties', badge: props.length, icon: Building2 },
     { id: 'sellers', label: 'Sellers', badge: sellers.length, icon: Users },
     { id: 'enquiries', label: 'Buyer Enquiries', badge: enquiries.length, icon: PhoneCall },
-    { id: 'deals', label: 'Deals & Commission', badge: deals.length, icon: BadgeIndianRupee },
-    { id: 'calculator', label: 'Calculator', icon: CalcIcon },
+    { id: 'deals', label: 'Deals', badge: deals.length, icon: Handshake },
     { id: 'feedback_reviews', label: 'Feedback & Reviews', icon: MessageSquareHeart },
-    { id: 'catalog', label: 'Categories & Areas', icon: MapPin },
-    { id: 'reports_logs', label: 'Reports & Audit Logs', icon: FileBarChart2 },
+    { id: 'reports', label: 'Reports & CSV Export', icon: FileBarChart2 },
   ];
 
   function selectTab(next: AdminTab) {
@@ -477,7 +425,7 @@ export default function AdminPanelClient({ adminEmail }: { adminEmail?: string }
       </header>
 
       <div className="flex-1 flex relative">
-        {/* Desktop & Mobile Sidebar Navigation */}
+        {/* Responsive Sidebar */}
         {sidebarOpen && (
           <div
             className="fixed inset-0 bg-slate-900/50 z-30 lg:hidden"
@@ -525,7 +473,7 @@ export default function AdminPanelClient({ adminEmail }: { adminEmail?: string }
           <div className="p-4 border-t border-slate-100 text-[11px] text-slate-500 space-y-1 bg-slate-50/70">
             <div className="font-bold text-[#123B68]">Private Admin Workspace</div>
             <div>Bhadohi District Operations</div>
-            <div>Commission earned only on finalized deals.</div>
+            <div>Manual property pricing enabled.</div>
           </div>
         </aside>
 
@@ -534,7 +482,9 @@ export default function AdminPanelClient({ adminEmail }: { adminEmail?: string }
           {(error || busyMsg) && (
             <div
               className={`p-3 rounded-xl text-xs font-bold ${
-                error ? 'bg-red-100 text-red-800 border border-red-200' : 'bg-sky-100 text-[#123B68] border border-sky-200'
+                error
+                  ? 'bg-red-100 text-red-800 border border-red-200'
+                  : 'bg-sky-100 text-[#123B68] border border-sky-200'
               }`}
             >
               {error || busyMsg}
@@ -544,14 +494,27 @@ export default function AdminPanelClient({ adminEmail }: { adminEmail?: string }
           {/* TAB 1: DASHBOARD OVERVIEW */}
           {tab === 'overview' && (
             <div className="space-y-6">
-              <div>
-                <h1 className="text-xl font-extrabold text-[#123B68]">Marketplace Overview</h1>
-                <p className="text-xs text-slate-500">
-                  Real-time snapshot of Bhadohi listings, seller accounts, buyer callback enquiries, deals, and private commission ledger.
-                </p>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h1 className="text-xl font-extrabold text-[#123B68]">Marketplace Overview</h1>
+                  <p className="text-xs text-slate-500">
+                    Real-time snapshot of Bhadohi listings, sellers, buyer callback enquiries, and finalized deals.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    selectTab('properties');
+                    setAddModalOpen(true);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#168C91] hover:bg-[#123B68] text-white text-xs font-bold transition"
+                >
+                  <PlusCircle className="w-4 h-4" />
+                  <span>Add Property</span>
+                </button>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-4">
+              <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-4">
                 {[
                   { label: 'Total Properties', val: metrics.totalProps },
                   { label: 'Pending Approval', val: metrics.pending, highlight: 'text-amber-600' },
@@ -561,43 +524,16 @@ export default function AdminPanelClient({ adminEmail }: { adminEmail?: string }
                   { label: 'Rented Properties', val: metrics.rented, highlight: 'text-[#2785A8]' },
                   { label: 'On-Hold Properties', val: metrics.onHold, highlight: 'text-amber-700' },
                   { label: 'Total Sellers', val: metrics.totalSellers },
-                  { label: 'Total Buyer Enquiries', val: metrics.enquiries, highlight: 'text-[#2785A8]' },
+                  { label: 'Buyer Enquiries', val: metrics.enquiries, highlight: 'text-[#2785A8]' },
                   { label: 'Finalized Deals', val: metrics.finalizedDeals, highlight: 'text-emerald-700' },
-                  { label: 'Commission Earned (Total)', val: formatINR(metrics.commissionEarned), highlight: 'text-[#168C91]' },
-                  {
-                    label: 'Commission Pending / Received',
-                    val: `${formatINR(metrics.commissionPending)} / ${formatINR(metrics.commissionReceived)}`,
-                    small: true,
-                  },
                 ].map((m) => (
                   <div key={m.label} className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
                     <div className="text-[11px] font-bold uppercase text-slate-400">{m.label}</div>
-                    <div
-                      className={`${m.small ? 'text-base sm:text-lg' : 'text-2xl'} font-extrabold mt-1 ${
-                        m.highlight || 'text-[#123B68]'
-                      }`}
-                    >
+                    <div className={`text-2xl font-extrabold mt-1 ${m.highlight || 'text-[#123B68]'}`}>
                       {m.val}
                     </div>
                   </div>
                 ))}
-              </div>
-
-              <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
-                <h2 className="text-base font-extrabold text-[#123B68]">Quick CSV Report Exports</h2>
-                <div className="flex flex-wrap gap-3">
-                  {(['properties', 'enquiries', 'deals', 'sellers'] as const).map((ex) => (
-                    <button
-                      key={ex}
-                      type="button"
-                      onClick={() => handleExport(ex)}
-                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-[#123B68] hover:text-white text-xs font-bold text-[#123B68] transition"
-                    >
-                      <Download className="w-4 h-4" />
-                      <span>Export {ex.toUpperCase()} CSV</span>
-                    </button>
-                  ))}
-                </div>
               </div>
 
               <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-3">
@@ -642,21 +578,31 @@ export default function AdminPanelClient({ adminEmail }: { adminEmail?: string }
           {tab === 'properties' && (
             <div className="space-y-4">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-                <div className="flex flex-wrap gap-2">
-                  {['all', 'pending', 'approved', 'rejected', 'on_hold', 'sold', 'rented', 'unavailable'].map((st) => (
-                    <button
-                      key={st}
-                      type="button"
-                      onClick={() => setPropFilter(st)}
-                      className={`px-3 py-1.5 rounded-full text-xs font-bold border uppercase ${
-                        propFilter === st
-                          ? 'bg-[#123B68] text-white border-[#123B68]'
-                          : 'bg-white text-slate-600 border-slate-200'
-                      }`}
-                    >
-                      {st.replace('_', ' ')}
-                    </button>
-                  ))}
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setAddModalOpen(true)}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#168C91] hover:bg-[#123B68] text-white text-xs font-bold shadow-xs transition"
+                  >
+                    <PlusCircle className="w-4 h-4" />
+                    <span>Add Property</span>
+                  </button>
+                  {['all', 'pending', 'approved', 'rejected', 'on_hold', 'sold', 'rented', 'unavailable'].map(
+                    (st) => (
+                      <button
+                        key={st}
+                        type="button"
+                        onClick={() => setPropFilter(st)}
+                        className={`px-3 py-1.5 rounded-full text-xs font-bold border uppercase ${
+                          propFilter === st
+                            ? 'bg-[#123B68] text-white border-[#123B68]'
+                            : 'bg-white text-slate-600 border-slate-200'
+                        }`}
+                      >
+                        {st.replace('_', ' ')}
+                      </button>
+                    )
+                  )}
                 </div>
 
                 <div className="relative w-full md:w-72">
@@ -675,13 +621,18 @@ export default function AdminPanelClient({ adminEmail }: { adminEmail?: string }
                 <div className="lg:col-span-7 space-y-3">
                   {filteredProperties.length === 0 ? (
                     <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-500">
-                      No properties match your current filter/search.
+                      No properties match your current filter/search. Click <strong>Add Property</strong> to create one directly.
                     </div>
                   ) : (
                     filteredProperties.map((p) => {
                       const pid = String(p.id);
                       const pv = privMap.get(pid);
                       const cat = p.category as { name?: string } | null;
+                      const askingVal = Number(pv?.original_asking_price || 0);
+                      const updatedVal =
+                        p.public_price !== null && p.public_price !== undefined
+                          ? Number(p.public_price)
+                          : askingVal;
                       return (
                         <div
                           key={pid}
@@ -696,7 +647,12 @@ export default function AdminPanelClient({ adminEmail }: { adminEmail?: string }
                             <span className="font-mono text-xs font-bold text-[#2785A8]">
                               {String(p.property_code)}
                             </span>
-                            <div className="flex items-center gap-1.5">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              {Boolean(p.is_admin_created) && (
+                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800">
+                                  ADMIN CREATED
+                                </span>
+                              )}
                               {Boolean(p.is_featured) && (
                                 <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
                                   FEATURED
@@ -721,10 +677,10 @@ export default function AdminPanelClient({ adminEmail }: { adminEmail?: string }
                               Seller: <strong>{String(pv?.seller_full_name || 'N/A')}</strong> ({String(pv?.seller_mobile || '')})
                             </span>
                             <span>
-                              Asking: <strong>{formatINR(Number(pv?.original_asking_price || 0))}</strong>
+                              Seller Asking: <strong className="text-amber-800">{formatINR(askingVal)}</strong>
                             </span>
                             <span>
-                              Public: <strong className="text-[#168C91]">{formatINR(p.public_price as number | null)}</strong>
+                              Admin Updated: <strong className="text-[#168C91]">{formatINR(updatedVal)}</strong>
                             </span>
                           </div>
                         </div>
@@ -860,31 +816,36 @@ export default function AdminPanelClient({ adminEmail }: { adminEmail?: string }
                     <p className="text-xs text-slate-400">This seller has not submitted any properties yet.</p>
                   ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      {selectedSellerProps.map((sp) => (
-                        <div
-                          key={String(sp.id)}
-                          className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2 text-xs"
-                        >
-                          <div>
-                            <div className="font-mono font-bold text-[#2785A8]">{String(sp.property_code)}</div>
-                            <div className="font-bold text-[#123B68]">{String(sp.title)}</div>
-                            <div className="text-slate-500">
-                              Status: <strong>{String(sp.status)}</strong> · Public: {formatINR(sp.public_price as number | null)}
-                            </div>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setSelectedPropId(String(sp.id));
-                              setPropFilter('all');
-                              selectTab('properties');
-                            }}
-                            className="px-3 py-1.5 rounded-lg bg-[#123B68] text-white font-bold shrink-0"
+                      {selectedSellerProps.map((sp) => {
+                        const pv = privMap.get(String(sp.id));
+                        return (
+                          <div
+                            key={String(sp.id)}
+                            className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2 text-xs"
                           >
-                            Manage
-                          </button>
-                        </div>
-                      ))}
+                            <div>
+                              <div className="font-mono font-bold text-[#2785A8]">{String(sp.property_code)}</div>
+                              <div className="font-bold text-[#123B68]">{String(sp.title)}</div>
+                              <div className="text-slate-500">
+                                Status: <strong>{String(sp.status)}</strong> · Asking:{' '}
+                                {formatINR(Number(pv?.original_asking_price || 0))} · Updated:{' '}
+                                {formatINR((sp.public_price ?? pv?.original_asking_price) as number | null)}
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSelectedPropId(String(sp.id));
+                                setPropFilter('all');
+                                selectTab('properties');
+                              }}
+                              className="px-3 py-1.5 rounded-lg bg-[#123B68] text-white font-bold shrink-0"
+                            >
+                              Manage
+                            </button>
+                          </div>
+                        );
+                      })}
                     </div>
                   )}
                 </div>
@@ -986,7 +947,6 @@ export default function AdminPanelClient({ adminEmail }: { adminEmail?: string }
                           </div>
                         </div>
 
-                        {/* Internal Follow-up Notes */}
                         <div className="pt-2 border-t border-slate-100 flex flex-col sm:flex-row gap-2">
                           <input
                             type="text"
@@ -1037,18 +997,16 @@ export default function AdminPanelClient({ adminEmail }: { adminEmail?: string }
             </div>
           )}
 
-          {/* TAB 5: DEALS & COMMISSION MANAGEMENT (ADMIN ONLY) */}
+          {/* TAB 5: DEAL MANAGEMENT (NO COMMISSION SECTION OR 2% RESTRICTION) */}
           {tab === 'deals' && (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
               <form
                 onSubmit={saveDeal}
                 className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4"
               >
-                <h2 className="text-lg font-extrabold text-[#123B68]">
-                  Admin Commission Calculator &amp; Deal Manager
-                </h2>
+                <h2 className="text-lg font-extrabold text-[#123B68]">Deal Management</h2>
                 <p className="text-xs text-slate-500">
-                  Commission is payable ONLY when Deal Status is set to <strong>Finalized</strong>. All financial figures remain private to Admin.
+                  Track property deal stages, manual Updated Price, and buyer negotiation progress.
                 </p>
 
                 <div>
@@ -1070,99 +1028,45 @@ export default function AdminPanelClient({ adminEmail }: { adminEmail?: string }
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-bold text-[#123B68] mb-1">
-                      1. Original Asking Price (₹)
+                    <label className="block text-xs font-bold text-amber-800 mb-1">
+                      Seller Asking Price (₹)
                     </label>
                     <input
                       type="number"
                       required
-                      value={dealOriginalPrice}
-                      onChange={(e) => setDealOriginalPrice(e.target.value)}
-                      className="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm"
+                      value={dealAskingPrice}
+                      onChange={(e) => setDealAskingPrice(e.target.value)}
+                      className="w-full h-10 px-3 rounded-lg border border-amber-300 text-sm"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-[#123B68] mb-1">Commission Mode</label>
-                    <select
-                      value={dealCommType}
-                      onChange={(e) => setDealCommType(e.target.value as typeof dealCommType)}
-                      className="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm bg-white"
-                    >
-                      <option value="percentage">Percentage (%)</option>
-                      <option value="fixed">Fixed Amount (₹)</option>
-                      <option value="manual">Manual Override</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  {dealCommType === 'percentage' ? (
-                    <div>
-                      <label className="block text-xs font-bold text-[#123B68] mb-1">
-                        Commission Rate (%)
-                      </label>
-                      <input
-                        type="number"
-                        step="0.1"
-                        value={dealRatePct}
-                        onChange={(e) => setDealRatePct(e.target.value)}
-                        className="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm"
-                      />
-                    </div>
-                  ) : (
-                    <div>
-                      <label className="block text-xs font-bold text-[#123B68] mb-1">
-                        2. APR Commission (₹)
-                      </label>
-                      <input
-                        type="number"
-                        value={dealManualComm}
-                        onChange={(e) => setDealManualComm(e.target.value)}
-                        className="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm"
-                      />
-                    </div>
-                  )}
-                  <div>
-                    <label className="block text-xs font-bold text-[#123B68] mb-1">
-                      3. Final Public Price (₹)
+                    <label className="block text-xs font-bold text-[#168C91] mb-1">
+                      Admin Updated Price (₹)
                     </label>
                     <input
                       type="number"
-                      value={dealFinalPublicPrice}
-                      onChange={(e) => setDealFinalPublicPrice(e.target.value)}
-                      placeholder={String(suggestedPublicPrice)}
-                      className="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm"
+                      value={dealUpdatedPublicPrice}
+                      onChange={(e) => setDealUpdatedPublicPrice(e.target.value)}
+                      placeholder="Blank = Asking Price"
+                      className="w-full h-10 px-3 rounded-lg border border-teal-300 text-sm"
                     />
-                  </div>
-                </div>
-
-                <div className="p-3 rounded-xl bg-teal-50 border border-teal-200 text-xs space-y-1">
-                  <div>
-                    Computed APR Commission: <strong>{formatINR(computedCommission)}</strong>
-                  </div>
-                  <div>
-                    Suggested Final Public Price: <strong>{formatINR(suggestedPublicPrice)}</strong>
-                  </div>
-                  <div>
-                    Commission Payable (if finalized now):{' '}
-                    <strong>{formatINR(dealStatus === 'finalized' ? computedCommission : 0)}</strong>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-bold text-[#123B68] mb-1">
-                      4. Final Deal Value (₹)
+                      Final Deal Value (₹)
                     </label>
                     <input
                       type="number"
-                      value={dealNegotiatedPrice}
-                      onChange={(e) => setDealNegotiatedPrice(e.target.value)}
+                      value={dealFinalValue}
+                      onChange={(e) => setDealFinalValue(e.target.value)}
                       className="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-[#123B68] mb-1">6. Deal Status</label>
+                    <label className="block text-xs font-bold text-[#123B68] mb-1">Deal Status</label>
                     <select
                       value={dealStatus}
                       onChange={(e) => setDealStatus(e.target.value as typeof dealStatus)}
@@ -1170,39 +1074,9 @@ export default function AdminPanelClient({ adminEmail }: { adminEmail?: string }
                     >
                       <option value="active">Active</option>
                       <option value="negotiation">Negotiation</option>
-                      <option value="finalized">Finalized (Earns Commission)</option>
+                      <option value="finalized">Finalized</option>
                       <option value="cancelled">Cancelled</option>
                     </select>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-bold text-[#123B68] mb-1">
-                      7. Payment Status
-                    </label>
-                    <select
-                      value={dealPayStatus}
-                      onChange={(e) => setDealPayStatus(e.target.value as typeof dealPayStatus)}
-                      className="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm bg-white"
-                    >
-                      <option value="not_due">Not Due</option>
-                      <option value="pending">Pending</option>
-                      <option value="partially_paid">Partially Paid</option>
-                      <option value="paid">Paid</option>
-                      <option value="waived">Waived</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold text-[#123B68] mb-1">
-                      8. Payment Date
-                    </label>
-                    <input
-                      type="date"
-                      value={dealPayDate}
-                      onChange={(e) => setDealPayDate(e.target.value)}
-                      className="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm"
-                    />
                   </div>
                 </div>
 
@@ -1227,25 +1101,8 @@ export default function AdminPanelClient({ adminEmail }: { adminEmail?: string }
                   </div>
                 </div>
 
-                {dealStatus === 'finalized' && (
-                  <div>
-                    <label className="block text-xs font-bold text-[#123B68] mb-1">
-                      Record Commission Payment Amount (₹)
-                    </label>
-                    <input
-                      type="number"
-                      value={dealPayAmount}
-                      onChange={(e) => setDealPayAmount(e.target.value)}
-                      placeholder="Optional payment installment"
-                      className="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm"
-                    />
-                  </div>
-                )}
-
                 <div>
-                  <label className="block text-xs font-bold text-[#123B68] mb-1">
-                    Internal Deal Notes
-                  </label>
+                  <label className="block text-xs font-bold text-[#123B68] mb-1">Internal Deal Notes</label>
                   <textarea
                     rows={2}
                     value={dealNotes}
@@ -1258,17 +1115,15 @@ export default function AdminPanelClient({ adminEmail }: { adminEmail?: string }
                   type="submit"
                   className="w-full py-3 rounded-xl bg-[#123B68] hover:bg-[#2785A8] text-white font-bold text-sm transition"
                 >
-                  Save Deal &amp; Commission Record
+                  Save Deal Record
                 </button>
               </form>
 
               <div className="lg:col-span-7 space-y-3">
-                <h3 className="font-extrabold text-[#123B68]">
-                  Private Deal &amp; Commission Ledger ({deals.length})
-                </h3>
+                <h3 className="font-extrabold text-[#123B68]">Deals Ledger ({deals.length})</h3>
                 {deals.length === 0 ? (
                   <div className="bg-white p-8 rounded-2xl border border-slate-200 text-center text-xs text-slate-500">
-                    No deals recorded yet. Select a property on the left to calculate commission or finalize a deal.
+                    No deals recorded yet. Select a property on the left to record a deal.
                   </div>
                 ) : (
                   deals.map((d) => {
@@ -1290,31 +1145,27 @@ export default function AdminPanelClient({ adminEmail }: { adminEmail?: string }
                             </span>
                           </div>
                           <span className="text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-slate-100 text-[#123B68]">
-                            Deal: {String(d.deal_status)} · Payment: {String(d.commission_payment_status)}
+                            {String(d.deal_status)}
                           </span>
                         </div>
                         <div className="text-[11px] text-slate-500">
-                          Seller: <strong>{seller ? String(seller.full_name || seller.email) : 'N/A'}</strong> · Date:{' '}
-                          {String(d.commission_payment_date || new Date(String(d.created_at)).toLocaleDateString('en-IN'))}
+                          Seller: <strong>{seller ? String(seller.full_name || seller.email) : 'N/A'}</strong> · Buyer:{' '}
+                          <strong>{String(d.buyer_name || 'N/A')}</strong> ({String(d.buyer_mobile || 'N/A')})
                         </div>
-                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs pt-2 border-t border-slate-100">
+                        <div className="grid grid-cols-3 gap-2 text-xs pt-2 border-t border-slate-100">
                           <div>
                             <span className="text-slate-400">Asking:</span>{' '}
                             <strong>{formatINR(Number(d.seller_original_asking_price))}</strong>
                           </div>
                           <div>
-                            <span className="text-slate-400">Public:</span>{' '}
-                            <strong>{formatINR(Number(d.final_public_selling_price))}</strong>
+                            <span className="text-slate-400">Updated:</span>{' '}
+                            <strong className="text-[#168C91]">
+                              {formatINR(Number(d.final_public_selling_price))}
+                            </strong>
                           </div>
                           <div>
                             <span className="text-slate-400">Deal Value:</span>{' '}
                             <strong>{formatINR(d.final_negotiated_deal_price as number | null)}</strong>
-                          </div>
-                          <div>
-                            <span className="text-slate-400">Payable Comm:</span>{' '}
-                            <strong className="text-[#168C91]">
-                              {formatINR(Number(d.commission_earned_payable))}
-                            </strong>
                           </div>
                         </div>
                       </div>
@@ -1325,14 +1176,7 @@ export default function AdminPanelClient({ adminEmail }: { adminEmail?: string }
             </div>
           )}
 
-          {/* TAB 6: NORMAL MOBILE-STYLE ADMIN CALCULATOR */}
-          {tab === 'calculator' && (
-            <div className="py-2">
-              <AdminMobileCalculator />
-            </div>
-          )}
-
-          {/* TAB 7: FEEDBACK & REVIEWS */}
+          {/* TAB 6: FEEDBACK & REVIEWS */}
           {tab === 'feedback_reviews' && (
             <div className="space-y-6">
               <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -1452,244 +1296,70 @@ export default function AdminPanelClient({ adminEmail }: { adminEmail?: string }
             </div>
           )}
 
-          {/* TAB 8: CATEGORIES & BHADOHI LOCATIONS */}
-          {tab === 'catalog' && (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <div className="bg-white p-6 rounded-2xl border border-slate-200 space-y-4">
-                <h2 className="font-extrabold text-[#123B68]">Bhadohi Localities &amp; PIN Codes</h2>
-                <form
-                  onSubmit={async (e) => {
-                    e.preventDefault();
-                    await callAdminApi({
-                      action: 'manage_location',
-                      locAction: 'create',
-                      location: {
-                        state: 'Uttar Pradesh',
-                        district: 'Bhadohi',
-                        locality_name: newLocName,
-                        area_type: newLocType,
-                        pin_code: newLocPin,
-                        is_active: true,
-                      },
-                    });
-                    setNewLocName('');
-                    await loadAll();
-                  }}
-                  className="flex flex-wrap gap-2"
-                >
-                  <input
-                    type="text"
-                    required
-                    value={newLocName}
-                    onChange={(e) => setNewLocName(e.target.value)}
-                    placeholder="Locality / Village name"
-                    className="flex-1 h-10 px-3 rounded-lg border border-slate-300 text-xs"
-                  />
-                  <input
-                    type="text"
-                    value={newLocType}
-                    onChange={(e) => setNewLocType(e.target.value)}
-                    placeholder="Type"
-                    className="w-24 h-10 px-3 rounded-lg border border-slate-300 text-xs"
-                  />
-                  <input
-                    type="text"
-                    maxLength={6}
-                    value={newLocPin}
-                    onChange={(e) => setNewLocPin(e.target.value)}
-                    placeholder="PIN"
-                    className="w-24 h-10 px-3 rounded-lg border border-slate-300 text-xs"
-                  />
-                  <button
-                    type="submit"
-                    className="px-4 h-10 rounded-lg bg-[#123B68] text-white text-xs font-bold"
-                  >
-                    Add
-                  </button>
-                </form>
-                <div className="max-h-80 overflow-y-auto space-y-1.5 text-xs">
-                  {(data?.locations || []).map((loc) => (
-                    <div
-                      key={String(loc.id)}
-                      className="flex items-center justify-between p-2 rounded bg-slate-50 border border-slate-200"
-                    >
-                      <span>
-                        <strong>{String(loc.locality_name)}</strong> ({String(loc.pin_code)})
-                      </span>
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          await callAdminApi({
-                            action: 'manage_location',
-                            locAction: 'update',
-                            location: { id: loc.id, is_active: !loc.is_active },
-                          });
-                          await loadAll();
-                        }}
-                        className={`px-2 py-0.5 rounded font-bold ${
-                          loc.is_active ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'
-                        }`}
-                      >
-                        {loc.is_active ? 'Active' : 'Inactive'}
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="bg-white p-6 rounded-2xl border border-slate-200 space-y-4">
-                <h2 className="font-extrabold text-[#123B68]">Property Categories</h2>
-                <form
-                  onSubmit={async (e) => {
-                    e.preventDefault();
-                    const slug = newCatName.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-                    await callAdminApi({
-                      action: 'manage_category',
-                      catAction: 'create',
-                      category: { name: newCatName, slug, is_active: true },
-                    });
-                    setNewCatName('');
-                    await loadAll();
-                  }}
-                  className="flex gap-2"
-                >
-                  <input
-                    type="text"
-                    required
-                    value={newCatName}
-                    onChange={(e) => setNewCatName(e.target.value)}
-                    placeholder="New category name"
-                    className="flex-1 h-10 px-3 rounded-lg border border-slate-300 text-xs"
-                  />
-                  <button
-                    type="submit"
-                    className="px-4 h-10 rounded-lg bg-[#168C91] text-white text-xs font-bold"
-                  >
-                    Add
-                  </button>
-                </form>
-                <div className="space-y-1.5 text-xs">
-                  {(data?.categories || []).map((cat) => (
-                    <div
-                      key={String(cat.id)}
-                      className="flex items-center justify-between p-2.5 rounded bg-slate-50 border border-slate-200"
-                    >
-                      <span className="font-bold text-[#123B68]">{String(cat.name)}</span>
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          await callAdminApi({
-                            action: 'manage_category',
-                            catAction: 'update',
-                            category: { id: cat.id, is_active: !cat.is_active },
-                          });
-                          await loadAll();
-                        }}
-                        className={`px-2 py-0.5 rounded font-bold ${
-                          cat.is_active ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'
-                        }`}
-                      >
-                        {cat.is_active ? 'Active' : 'Disabled'}
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* TAB 9: REPORTS & ACTIVITY AUDIT LOGS */}
-          {tab === 'reports_logs' && (
-            <div className="space-y-6">
-              <div className="bg-white p-6 rounded-2xl border border-slate-200 space-y-4">
+          {/* TAB 7: REPORTS & CSV EXPORT (NO ACTIVITY LOGS) */}
+          {tab === 'reports' && (
+            <div className="bg-white p-6 rounded-2xl border border-slate-200 space-y-5">
+              <div>
                 <h2 className="text-base font-extrabold text-[#123B68]">
                   Business Reports &amp; CSV Export
                 </h2>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                    <div className="text-slate-400 font-bold uppercase">Live Conversion Rate</div>
-                    <div className="text-lg font-extrabold text-[#123B68] mt-1">
-                      {metrics.enquiries > 0
-                        ? `${Math.round((metrics.finalizedDeals / metrics.enquiries) * 100)}%`
-                        : '0%'}
-                    </div>
-                  </div>
-                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                    <div className="text-slate-400 font-bold uppercase">Deals Finalized</div>
-                    <div className="text-lg font-extrabold text-emerald-700 mt-1">
-                      {metrics.finalizedDeals}
-                    </div>
-                  </div>
-                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                    <div className="text-slate-400 font-bold uppercase">Commission Pending</div>
-                    <div className="text-lg font-extrabold text-amber-700 mt-1">
-                      {formatINR(metrics.commissionPending)}
-                    </div>
-                  </div>
-                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                    <div className="text-slate-400 font-bold uppercase">Commission Collected</div>
-                    <div className="text-lg font-extrabold text-[#168C91] mt-1">
-                      {formatINR(metrics.commissionReceived)}
-                    </div>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Download spreadsheet-ready CSV exports of properties, buyer enquiries, deals, and seller accounts.
+                </p>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                  <div className="text-slate-400 font-bold uppercase">Live Conversion Rate</div>
+                  <div className="text-lg font-extrabold text-[#123B68] mt-1">
+                    {metrics.enquiries > 0
+                      ? `${Math.round((metrics.finalizedDeals / metrics.enquiries) * 100)}%`
+                      : '0%'}
                   </div>
                 </div>
-                <div className="flex flex-wrap gap-3">
-                  {(['properties', 'enquiries', 'deals', 'sellers'] as const).map((ex) => (
-                    <button
-                      key={ex}
-                      type="button"
-                      onClick={() => handleExport(ex)}
-                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#123B68] hover:bg-[#2785A8] text-white text-xs font-bold transition"
-                    >
-                      <Download className="w-4 h-4" />
-                      <span>Download {ex.toUpperCase()} CSV</span>
-                    </button>
-                  ))}
+                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                  <div className="text-slate-400 font-bold uppercase">Approved Active</div>
+                  <div className="text-lg font-extrabold text-emerald-700 mt-1">
+                    {metrics.approved}
+                  </div>
+                </div>
+                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                  <div className="text-slate-400 font-bold uppercase">Sold / Rented</div>
+                  <div className="text-lg font-extrabold text-[#2785A8] mt-1">
+                    {metrics.sold} / {metrics.rented}
+                  </div>
+                </div>
+                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                  <div className="text-slate-400 font-bold uppercase">Deals Finalized</div>
+                  <div className="text-lg font-extrabold text-[#168C91] mt-1">
+                    {metrics.finalizedDeals}
+                  </div>
                 </div>
               </div>
-
-              <div className="bg-white p-6 rounded-2xl border border-slate-200 space-y-3">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <h2 className="font-extrabold text-[#123B68]">
-                    Admin Activity Audit Logs ({filteredLogs.length})
-                  </h2>
-                  <div className="relative w-full sm:w-64">
-                    <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
-                    <input
-                      type="text"
-                      value={logSearch}
-                      onChange={(e) => setLogSearch(e.target.value)}
-                      placeholder="Filter audit logs..."
-                      className="w-full h-9 pl-9 pr-3 rounded-xl border border-slate-300 text-xs"
-                    />
-                  </div>
-                </div>
-                <div className="space-y-2 max-h-[500px] overflow-y-auto text-xs">
-                  {filteredLogs.length === 0 ? (
-                    <p className="text-slate-400">No admin activity logs recorded yet.</p>
-                  ) : (
-                    filteredLogs.map((log) => (
-                      <div key={String(log.id)} className="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-                        <div className="flex justify-between font-bold text-[#123B68]">
-                          <span>
-                            {String(log.action)} ({String(log.entity_type)})
-                          </span>
-                          <span className="text-slate-400 font-normal">
-                            {new Date(String(log.created_at)).toLocaleString('en-IN')}
-                          </span>
-                        </div>
-                        <div className="text-slate-500 font-mono text-[11px] truncate">
-                          {JSON.stringify(log.details)}
-                        </div>
-                      </div>
-                    ))
-                  )}
-                </div>
+              <div className="flex flex-wrap gap-3">
+                {(['properties', 'enquiries', 'deals', 'sellers'] as const).map((ex) => (
+                  <button
+                    key={ex}
+                    type="button"
+                    onClick={() => handleExport(ex)}
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#123B68] hover:bg-[#2785A8] text-white text-xs font-bold transition"
+                  >
+                    <Download className="w-4 h-4" />
+                    <span>Download {ex.toUpperCase()} CSV</span>
+                  </button>
+                ))}
               </div>
             </div>
           )}
         </main>
       </div>
+
+      <AdminAddPropertyModal
+        open={addModalOpen}
+        categories={data?.categories || []}
+        locations={data?.locations || []}
+        onClose={() => setAddModalOpen(false)}
+        onCreate={handleCreateAdminProperty}
+      />
     </div>
   );
 }

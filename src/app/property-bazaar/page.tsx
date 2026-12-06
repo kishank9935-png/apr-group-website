@@ -78,14 +78,14 @@ export default async function PropertyBazaarHomePage() {
                   className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-white text-[#123B68] font-extrabold text-sm hover:bg-sky-50 transition shadow-lg"
                 >
                   <ShoppingBag className="w-4 h-4 text-[#2785A8]" />
-                  <span>Buy Now</span>
+                  <span>Buy</span>
                 </Link>
                 <Link
                   href="/property-bazaar/sell/"
                   className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-[#168C91] border border-white/25 text-white font-extrabold text-sm hover:bg-[#43877D] transition shadow-lg"
                 >
                   <Tag className="w-4 h-4" />
-                  <span>Sell Now (Zero Listing Fee)</span>
+                  <span>Sell</span>
                 </Link>
               </div>
             </div>
@@ -240,7 +240,7 @@ export default async function PropertyBazaarHomePage() {
                 {
                   step: '02',
                   title: 'Admin Review & Approval',
-                  desc: 'Our team reviews every submission for Bhadohi eligibility, clarity, and pricing before publishing it on Buy Now.',
+                  desc: 'Our team reviews every submission for Bhadohi eligibility and clarity before publishing it on Buy.',
                 },
                 {
                   step: '03',

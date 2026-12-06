@@ -202,13 +202,13 @@ export default function SiteHeader({ showBazaarSubnav = false }: SiteHeaderProps
                   href="/property-bazaar/buy/"
                   className="px-3.5 py-2 rounded-lg text-xs font-bold bg-[#2785A8] text-white hover:bg-[#123B68] transition"
                 >
-                  Buy Now
+                  Buy
                 </Link>
                 <Link
                   href="/property-bazaar/sell/"
                   className="px-3.5 py-2 rounded-lg text-xs font-bold bg-[#168C91] text-white hover:bg-[#43877D] transition"
                 >
-                  Sell Now
+                  Sell
                 </Link>
               </div>
             ) : (
@@ -278,15 +278,6 @@ export default function SiteHeader({ showBazaarSubnav = false }: SiteHeaderProps
                   }`}
                 >
                   Seller Dashboard
-                </Link>
-                <Link
-                  href="/admin/property-bazaar/login/"
-                  className={`px-3 py-1.5 rounded-md transition inline-flex items-center gap-1 ${
-                    pathname?.startsWith('/admin') ? 'bg-white/20 text-white' : 'text-teal-200 hover:bg-white/10 hover:text-white'
-                  }`}
-                >
-                  <ShieldCheck className="w-3.5 h-3.5" />
-                  <span>Admin Panel</span>
                 </Link>
               </div>
               <div className="hidden md:flex items-center gap-3 whitespace-nowrap text-teal-200">

@@ -58,7 +58,7 @@ export default async function PropertySubmittedPage({
             <ul className="text-xs text-slate-600 space-y-1.5 leading-relaxed">
               <li>1. Our Admin team verifies your Bhadohi location, details, photos, and any optional documents you attached.</li>
               <li>2. Your listing will remain private under <strong>Pending</strong> status until Admin approval.</li>
-              <li>3. Once approved, you will receive an in-app notification on your Seller Dashboard and your property will go live on <strong>Buy Now</strong>.</li>
+              <li>3. Once approved, you will receive an in-app notification on your Seller Dashboard and your property will go live on <strong>Buy</strong>.</li>
               <li>4. Remember: there is zero listing fee. APR earns commission only when a deal is successfully finalized.</li>
             </ul>
           </div>

@@ -29,7 +29,6 @@ export interface SellerPropertyItem {
   description: string;
   area_value: number;
   area_unit: string;
-  public_price: number | null;
   locality: string;
   pin_code: string;
   public_location_summary: string;
@@ -366,12 +365,6 @@ export default function SellerDashboardClient({
                             {formatINR(p.private_details?.original_asking_price)}
                           </strong>
                         </div>
-                        {p.status === 'approved' && p.public_price && (
-                          <div>
-                            <span className="text-slate-400">Published Public Price: </span>
-                            <strong className="text-[#168C91]">{formatINR(p.public_price)}</strong>
-                          </div>
-                        )}
                       </div>
 
                       {(p.rejection_reason || p.admin_feedback) && (

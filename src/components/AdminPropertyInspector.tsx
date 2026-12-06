@@ -11,9 +11,11 @@ import {
   FileText,
   Pencil,
   Save,
-  RotateCcw,
+  EyeOff,
+  Upload,
 } from 'lucide-react';
 import { AREA_UNITS, LISTING_TYPES, formatINR } from '@/lib/constants';
+import { createClient } from '@/lib/supabase/client';
 
 interface AdminPropertyInspectorProps {
   property: Record<string, unknown> | null;
@@ -44,11 +46,12 @@ export default function AdminPropertyInspector({
   onOpenDocument,
   onClearSelection,
 }: AdminPropertyInspectorProps) {
-  const [approvePrice, setApprovePrice] = useState('');
+  const [manualPublicPrice, setManualPublicPrice] = useState('');
   const [approveFeatured, setApproveFeatured] = useState(false);
   const [approveVerified, setApproveVerified] = useState(false);
   const [feedbackNote, setFeedbackNote] = useState('');
   const [internalNote, setInternalNote] = useState('');
+  const [uploadingImg, setUploadingImg] = useState(false);
 
   // Full property edit state
   const [editing, setEditing] = useState(false);
@@ -66,7 +69,11 @@ export default function AdminPropertyInspector({
 
   useEffect(() => {
     if (!property) return;
-    setApprovePrice(String(property.public_price || privateDetail?.original_asking_price || ''));
+    setManualPublicPrice(
+      property.public_price !== null && property.public_price !== undefined
+        ? String(property.public_price)
+        : ''
+    );
     setApproveFeatured(Boolean(property.is_featured));
     setApproveVerified(Boolean(property.is_apr_verified));
     setFeedbackNote('');
@@ -83,19 +90,28 @@ export default function AdminPropertyInspector({
     setEditAreaUnit(String(property.area_unit || 'Sq. Ft.'));
     setEditDescription(String(property.description || ''));
     setEditAskingPrice(String(privateDetail?.original_asking_price || ''));
-    setEditPublicPrice(String(property.public_price || ''));
+    setEditPublicPrice(
+      property.public_price !== null && property.public_price !== undefined
+        ? String(property.public_price)
+        : ''
+    );
   }, [property, privateDetail]);
 
   if (!property) {
     return (
       <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm sticky top-20 text-center py-12 text-xs text-slate-500">
-        Select any property on the left to inspect full details, private seller contacts, ownership documents, edit fields/prices, and manage approval.
+        Select any property on the left to inspect Seller Asking Price vs Admin Updated Price, manage photos/documents, edit details, and control public visibility.
       </div>
     );
   }
 
   const propId = String(property.id);
   const status = String(property.status || '');
+  const askingNum = Number(privateDetail?.original_asking_price || 0);
+  const effectiveUpdatedPrice =
+    property.public_price !== null && property.public_price !== undefined
+      ? Number(property.public_price)
+      : askingNum;
 
   async function handleSaveEdit(e: React.FormEvent) {
     e.preventDefault();
@@ -114,23 +130,55 @@ export default function AdminPropertyInspector({
       area_value: Number(editAreaValue),
       area_unit: editAreaUnit,
       description: editDescription.trim(),
-      public_price: editPublicPrice ? Number(editPublicPrice) : null,
       original_asking_price: editAskingPrice ? Number(editAskingPrice) : undefined,
+      public_price: editPublicPrice.trim() ? Number(editPublicPrice) : null,
     });
     setEditing(false);
+  }
+
+  async function handleAddImages(files: FileList | null) {
+    if (!files || files.length === 0) return;
+    setUploadingImg(true);
+    try {
+      const supabase = createClient();
+      const { data: userData } = await supabase.auth.getUser();
+      const uid = userData?.user?.id || 'admin';
+      const imgs: Array<{ storage_path: string; public_url: string }> = [];
+      for (let i = 0; i < files.length; i++) {
+        const f = files[i];
+        const ext = (f.name.split('.').pop() || 'jpg').toLowerCase();
+        const path = `${uid}/admin-${Date.now()}-${i}.${ext}`;
+        const { error: upErr } = await supabase.storage
+          .from('property-images')
+          .upload(path, f, { cacheControl: '3600', upsert: false });
+        if (upErr) throw new Error(upErr.message);
+        const { data: pub } = supabase.storage.from('property-images').getPublicUrl(path);
+        imgs.push({ storage_path: path, public_url: pub.publicUrl });
+      }
+      await onPropertyAction(propId, 'add_images', { images: imgs });
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Unable to upload photos');
+    } finally {
+      setUploadingImg(false);
+    }
   }
 
   return (
     <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm sticky top-20 space-y-4 max-h-[calc(100vh-6rem)] overflow-y-auto">
       <div className="border-b border-slate-100 pb-3 flex items-start justify-between gap-2">
         <div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
             <span className="font-mono text-xs font-bold text-[#2785A8]">
               {String(property.property_code)}
             </span>
             <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-slate-100 text-[#123B68]">
               {status.replace('_', ' ')}
             </span>
+            {Boolean(property.is_admin_created) && (
+              <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-purple-100 text-purple-800">
+                Admin Created
+              </span>
+            )}
           </div>
           <h3 className="text-lg font-extrabold text-[#123B68] mt-1">
             {String(property.title)}
@@ -150,15 +198,67 @@ export default function AdminPropertyInspector({
         </button>
       </div>
 
+      {/* Both Prices Clearly Visible to Admin Only */}
+      <div className="grid grid-cols-2 gap-2.5">
+        <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs">
+          <div className="text-[10px] font-bold uppercase text-amber-800">
+            1. Seller Asking Price
+          </div>
+          <div className="text-base font-extrabold text-amber-950 mt-0.5">
+            {formatINR(askingNum)}
+          </div>
+          <div className="text-[10px] text-amber-700 mt-0.5">Visible to Seller &amp; Admin only</div>
+        </div>
+        <div className="p-3 rounded-xl bg-teal-50 border border-teal-200 text-xs">
+          <div className="text-[10px] font-bold uppercase text-teal-800">
+            2. Admin Updated Price
+          </div>
+          <div className="text-base font-extrabold text-[#123B68] mt-0.5">
+            {formatINR(effectiveUpdatedPrice)}
+          </div>
+          <div className="text-[10px] text-teal-700 mt-0.5">
+            {property.public_price ? 'Live Buyer Price' : 'Defaults to Asking Price'}
+          </div>
+        </div>
+      </div>
+
+      {/* Quick Manual Updated Price Box */}
+      <div className="p-3.5 rounded-xl bg-sky-50 border border-sky-200 space-y-2.5 text-xs">
+        <div className="font-extrabold text-[#123B68]">Manual Public Price Control (No Fixed %)</div>
+        <div className="flex gap-2">
+          <input
+            type="number"
+            min="1"
+            step="1"
+            value={manualPublicPrice}
+            onChange={(e) => setManualPublicPrice(e.target.value)}
+            placeholder={askingNum > 0 ? `Default: ${askingNum} (Asking Price)` : 'Enter any public price'}
+            className="flex-1 h-9 px-3 rounded-lg border border-slate-300 bg-white text-sm"
+          />
+          <button
+            type="button"
+            onClick={() =>
+              onPropertyAction(propId, 'edit_property', {
+                public_price: manualPublicPrice.trim() ? Number(manualPublicPrice) : null,
+              })
+            }
+            className="px-3.5 h-9 rounded-lg bg-[#123B68] hover:bg-[#2785A8] text-white font-bold shrink-0"
+          >
+            Save Price
+          </button>
+        </div>
+        <p className="text-[11px] text-slate-600">
+          Enter any amount higher, equal, or lower than Seller Asking Price. Leave empty to use Asking Price.
+        </p>
+      </div>
+
       {/* Full Property Edit Form */}
       {editing && (
         <form
           onSubmit={handleSaveEdit}
           className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3 text-xs"
         >
-          <div className="font-extrabold text-[#123B68]">
-            Edit Property Details &amp; Prices
-          </div>
+          <div className="font-extrabold text-[#123B68]">Edit Property Details &amp; Prices</div>
           <div>
             <label className="block font-bold text-slate-600 mb-1">Property Title *</label>
             <input
@@ -267,12 +367,13 @@ export default function AdminPropertyInspector({
               />
             </div>
             <div>
-              <label className="block font-bold text-[#168C91] mb-1">Public Listing Price (₹)</label>
+              <label className="block font-bold text-[#168C91] mb-1">Admin Updated Price (₹)</label>
               <input
                 type="number"
                 min="1"
                 value={editPublicPrice}
                 onChange={(e) => setEditPublicPrice(e.target.value)}
+                placeholder="Blank = Asking Price"
                 className="w-full h-9 px-3 rounded-lg border border-teal-300 bg-white"
               />
             </div>
@@ -306,7 +407,7 @@ export default function AdminPropertyInspector({
         </form>
       )}
 
-      {/* Property Description Preview */}
+      {/* Property Description */}
       {!editing && Boolean(property.description) && (
         <p className="text-xs text-slate-600 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-100">
           {String(property.description)}
@@ -314,8 +415,8 @@ export default function AdminPropertyInspector({
       )}
 
       {/* Private Seller Info */}
-      <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs space-y-1">
-        <div className="font-bold text-amber-900 uppercase">Private Seller Details (Admin Only)</div>
+      <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
+        <div className="font-bold text-[#123B68] uppercase">Private Contact Info (Admin Only)</div>
         <div>
           <strong>Name:</strong> {String(privateDetail?.seller_full_name || 'N/A')}
         </div>
@@ -325,31 +426,42 @@ export default function AdminPropertyInspector({
         <div>
           <strong>Email:</strong> {String(privateDetail?.seller_email || 'N/A')}
         </div>
-        <div>
-          <strong>Seller Original Asking Price:</strong>{' '}
-          {formatINR(Number(privateDetail?.original_asking_price || 0))}
-        </div>
       </div>
 
-      {/* Images */}
+      {/* Images + Admin Image Upload */}
       <div>
-        <div className="text-xs font-bold text-[#123B68] mb-2">
-          Property Images ({images.length})
+        <div className="flex items-center justify-between mb-2">
+          <div className="text-xs font-bold text-[#123B68]">Property Images ({images.length})</div>
+          <label className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-[#123B68] cursor-pointer">
+            <Upload className="w-3 h-3" />
+            <span>{uploadingImg ? 'Uploading...' : '+ Add Photos'}</span>
+            <input
+              type="file"
+              multiple
+              accept="image/*"
+              className="hidden"
+              onChange={(e) => handleAddImages(e.target.files)}
+            />
+          </label>
         </div>
         {images.length === 0 ? (
           <p className="text-xs text-slate-400">No images uploaded.</p>
         ) : (
           <div className="grid grid-cols-3 gap-2">
             {images.map((img) => (
-              <a
-                key={String(img.id)}
-                href={String(img.public_url)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="h-16 rounded-lg overflow-hidden border border-slate-200"
-              >
-                <img src={String(img.public_url)} alt="" className="w-full h-full object-cover" />
-              </a>
+              <div key={String(img.id)} className="relative h-16 rounded-lg overflow-hidden border border-slate-200 group">
+                <a href={String(img.public_url)} target="_blank" rel="noopener noreferrer" className="block w-full h-full">
+                  <img src={String(img.public_url)} alt="" className="w-full h-full object-cover" />
+                </a>
+                <button
+                  type="button"
+                  onClick={() => onPropertyAction(propId, 'delete_image', { imageId: img.id })}
+                  className="absolute top-0.5 right-0.5 bg-red-600/90 text-white rounded-full w-4 h-4 text-[10px] leading-none opacity-85 hover:opacity-100"
+                  title="Remove photo"
+                >
+                  ×
+                </button>
+              </div>
             ))}
           </div>
         )}
@@ -386,23 +498,9 @@ export default function AdminPropertyInspector({
         )}
       </div>
 
-      {/* Approval & Pricing Form */}
-      <div className="p-4 rounded-xl bg-sky-50 border border-sky-200 space-y-3">
-        <div className="text-xs font-extrabold text-[#123B68]">
-          Approval, Status &amp; Public Pricing Controls
-        </div>
-        <div>
-          <label className="block text-[11px] font-bold text-slate-600 mb-1">
-            Final Public Selling Price (₹) *
-          </label>
-          <input
-            type="number"
-            value={approvePrice}
-            onChange={(e) => setApprovePrice(e.target.value)}
-            placeholder="Public price visible to buyers"
-            className="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm bg-white"
-          />
-        </div>
+      {/* Status & Visibility Controls */}
+      <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+        <div className="text-xs font-extrabold text-[#123B68]">Visibility &amp; Status Controls</div>
         <div className="flex flex-wrap gap-4 text-xs">
           <label className="flex items-center gap-1.5 font-semibold">
             <input
@@ -425,8 +523,8 @@ export default function AdminPropertyInspector({
           type="text"
           value={feedbackNote}
           onChange={(e) => setFeedbackNote(e.target.value)}
-          placeholder="Rejection reason or feedback to seller..."
-          className="w-full h-10 px-3 rounded-lg border border-slate-300 text-xs bg-white"
+          placeholder="Rejection reason or note to seller..."
+          className="w-full h-9 px-3 rounded-lg border border-slate-300 text-xs bg-white"
         />
 
         <div className="grid grid-cols-2 gap-2">
@@ -434,7 +532,7 @@ export default function AdminPropertyInspector({
             type="button"
             onClick={() =>
               onPropertyAction(propId, 'approve', {
-                public_price: Number(approvePrice),
+                public_price: manualPublicPrice.trim() ? Number(manualPublicPrice) : undefined,
                 is_featured: approveFeatured,
                 is_apr_verified: approveVerified,
                 admin_feedback: feedbackNote || undefined,
@@ -442,18 +540,18 @@ export default function AdminPropertyInspector({
             }
             className="py-2 px-3 rounded-lg bg-emerald-600 text-white text-xs font-bold inline-flex items-center justify-center gap-1"
           >
-            <CheckCircle2 className="w-3.5 h-3.5" /> Approve
+            <CheckCircle2 className="w-3.5 h-3.5" /> Publish / Approve
           </button>
           <button
             type="button"
             onClick={() =>
-              onPropertyAction(propId, 'reject', {
-                rejection_reason: feedbackNote || 'Listing did not meet marketplace criteria.',
+              onPropertyAction(propId, 'unpublish', {
+                admin_feedback: feedbackNote || 'Unpublished by Admin.',
               })
             }
-            className="py-2 px-3 rounded-lg bg-red-600 text-white text-xs font-bold inline-flex items-center justify-center gap-1"
+            className="py-2 px-3 rounded-lg bg-slate-700 text-white text-xs font-bold inline-flex items-center justify-center gap-1"
           >
-            <XCircle className="w-3.5 h-3.5" /> Reject
+            <EyeOff className="w-3.5 h-3.5" /> Unpublish
           </button>
           <button
             type="button"
@@ -469,15 +567,13 @@ export default function AdminPropertyInspector({
           <button
             type="button"
             onClick={() =>
-              onPropertyAction(propId, 'reactivate', {
-                public_price: Number(approvePrice) || Number(property.public_price || 0),
-                is_featured: approveFeatured,
-                is_apr_verified: approveVerified,
+              onPropertyAction(propId, 'reject', {
+                rejection_reason: feedbackNote || 'Listing did not meet marketplace criteria.',
               })
             }
-            className="py-2 px-3 rounded-lg bg-teal-600 text-white text-xs font-bold inline-flex items-center justify-center gap-1"
+            className="py-2 px-3 rounded-lg bg-red-600 text-white text-xs font-bold inline-flex items-center justify-center gap-1"
           >
-            <RotateCcw className="w-3.5 h-3.5" /> Reactivate
+            <XCircle className="w-3.5 h-3.5" /> Reject
           </button>
           <button
             type="button"

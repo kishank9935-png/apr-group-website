@@ -21,7 +21,7 @@ export async function PATCH(
 
     const { data: existing, error: findErr } = await supabase
       .from('properties')
-      .select('*')
+      .select('id, seller_id, status, title, category_id, listing_type, area_value, area_unit, locality, pin_code, description')
       .eq('id', id)
       .eq('seller_id', userData.user.id)
       .maybeSingle();

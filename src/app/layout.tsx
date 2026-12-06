@@ -2,7 +2,9 @@ import type { Metadata } from 'next';
 import GoogleAnalytics from '@/components/GoogleAnalytics';
 import './globals.css';
 
-const gscToken = process.env.NEXT_PUBLIC_GSC_VERIFICATION?.trim();
+const gscToken =
+  process.env.NEXT_PUBLIC_GSC_VERIFICATION?.trim() ||
+  'JK29wKFEsVj95s7r_Bd29xOFVj-JXm1opwdiOaRRTPw';
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://aprgroupbhadohi.com'),

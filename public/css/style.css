@@ -223,9 +223,9 @@ nav li > a {
   font-size: 13.5px;
   color: var(--text);
   white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
-nav li > a:hover,
 nav li > a.on {
   background: var(--pale);
   color: var(--navy);
@@ -2006,11 +2006,23 @@ nav li > a.nav-bazaar {
   font-weight: 700;
 }
 
-nav li > a.nav-bazaar:hover,
 nav li > a.nav-bazaar.on {
   background: var(--teal);
   color: #ffffff;
   border-color: var(--teal);
+}
+
+/* Unified hover and keyboard focus style across all main header menu items */
+nav li > a:hover,
+nav li > a:focus-visible {
+  background: var(--teal);
+  color: #ffffff;
+  border-color: var(--teal);
+}
+
+nav li > a:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 2px;
 }
 
 .article-body figure.frame {

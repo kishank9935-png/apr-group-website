@@ -18,6 +18,10 @@ import {
 import { APR_COMPANY_PROJECTS, SITE_CONFIG } from '@/lib/constants';
 import { createClient } from '@/lib/supabase/client';
 
+const NAV_LINK_HOVER =
+  'transition-colors duration-150 hover:bg-[#168C91] hover:text-white focus-visible:bg-[#168C91] focus-visible:text-white focus-visible:outline-none';
+const NAV_LINK_CLASS = `px-2.5 py-2 rounded-lg text-[13.5px] font-semibold whitespace-nowrap ${NAV_LINK_HOVER}`;
+
 interface SiteHeaderProps {
   showBazaarSubnav?: boolean;
 }
@@ -93,10 +97,10 @@ export default function SiteHeader({ showBazaarSubnav = false }: SiteHeaderProps
           <nav className="hidden lg:flex items-center gap-0.5 flex-nowrap" aria-label="Main Navigation">
             <a
               href="/"
-              className={`px-2.5 py-2 rounded-lg text-[13.5px] font-semibold whitespace-nowrap transition ${
+              className={`${NAV_LINK_CLASS} ${
                 pathname === '/'
                   ? 'text-[#2785A8] bg-sky-50'
-                  : 'text-[#123B68] hover:text-[#2785A8] hover:bg-slate-50'
+                  : 'text-[#123B68]'
               }`}
             >
               Home
@@ -104,7 +108,7 @@ export default function SiteHeader({ showBazaarSubnav = false }: SiteHeaderProps
 
             <a
               href="/about-us/"
-              className="px-2.5 py-2 rounded-lg text-[13.5px] font-semibold text-[#123B68] hover:text-[#2785A8] hover:bg-slate-50 whitespace-nowrap transition"
+              className={`${NAV_LINK_CLASS} text-[#123B68]`}
             >
               About Us
             </a>
@@ -113,7 +117,7 @@ export default function SiteHeader({ showBazaarSubnav = false }: SiteHeaderProps
             <div className="relative group shrink-0">
               <a
                 href="/projects/"
-                className="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg text-[13.5px] font-semibold text-[#123B68] hover:text-[#2785A8] hover:bg-slate-50 whitespace-nowrap transition"
+                className={`inline-flex items-center gap-1 ${NAV_LINK_CLASS} text-[#123B68]`}
               >
                 <span>Our Projects</span>
                 <ChevronDown className="w-3.5 h-3.5 transition-transform group-hover:rotate-180" />
@@ -138,21 +142,21 @@ export default function SiteHeader({ showBazaarSubnav = false }: SiteHeaderProps
 
             <a
               href="/gallery/"
-              className="px-2.5 py-2 rounded-lg text-[13.5px] font-semibold text-[#123B68] hover:text-[#2785A8] hover:bg-slate-50 whitespace-nowrap transition"
+              className={`${NAV_LINK_CLASS} text-[#123B68]`}
             >
               Gallery
             </a>
 
             <a
               href="/blog/"
-              className="px-2.5 py-2 rounded-lg text-[13.5px] font-semibold text-[#123B68] hover:text-[#2785A8] hover:bg-slate-50 whitespace-nowrap transition"
+              className={`${NAV_LINK_CLASS} text-[#123B68]`}
             >
               Blog
             </a>
 
             <a
               href="/contact-us/"
-              className="px-2.5 py-2 rounded-lg text-[13.5px] font-semibold text-[#123B68] hover:text-[#2785A8] hover:bg-slate-50 whitespace-nowrap transition"
+              className={`${NAV_LINK_CLASS} text-[#123B68]`}
             >
               Contact Us
             </a>
@@ -161,10 +165,10 @@ export default function SiteHeader({ showBazaarSubnav = false }: SiteHeaderProps
             <div className="relative group shrink-0 ml-1">
               <Link
                 href="/property-bazaar/"
-                className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-[13.5px] font-bold whitespace-nowrap transition ${
+                className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-[13.5px] font-bold whitespace-nowrap ${NAV_LINK_HOVER} ${
                   isBazaar
                     ? 'bg-[#123B68] text-white shadow-sm'
-                    : 'bg-teal-50 text-[#168C91] border border-teal-200 hover:bg-[#168C91] hover:text-white'
+                    : 'bg-teal-50 text-[#168C91] border border-teal-200'
                 }`}
               >
                 <Building2 className="w-4 h-4" />

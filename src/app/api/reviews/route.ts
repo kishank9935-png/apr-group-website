@@ -24,7 +24,7 @@ export async function GET(req: NextRequest) {
         headers: {
           'Cache-Control': force
             ? 'no-store'
-            : 'public, s-maxage=3600, stale-while-revalidate=86400',
+            : 'public, s-maxage=900, stale-while-revalidate=86400',
         },
       }
     );

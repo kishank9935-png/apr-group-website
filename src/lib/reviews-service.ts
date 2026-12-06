@@ -4,8 +4,10 @@ import path from 'node:path';
 const KV_KEY = 'apr:google_reviews:v1';
 
 let memoryCache: ReviewsPayload | null = null;
+let lastGoodPayload: ReviewsPayload | null = null;
 let memoryFetchedAt = 0;
 const MEMORY_TTL_MS = 15 * 60 * 1000;
+const ERROR_RETRY_MS = 5 * 60 * 1000;
 
 interface ReviewItem {
   id: string;
@@ -184,51 +186,69 @@ export async function syncReviews({ force = false } = {}): Promise<ReviewsPayloa
       syncMode = 'google-places-api-live';
     } catch (err) {
       syncError = err instanceof Error ? err.message : 'Google Places API unavailable';
-      syncMode = kvSnapshot ? 'kv-cached-fallback' : 'verified-baseline-fallback';
+      syncMode = kvSnapshot
+        ? 'kv-cached-fallback'
+        : lastGoodPayload
+        ? 'memory-cached-fallback'
+        : 'verified-baseline-fallback';
     }
   } else if (kvSnapshot) {
     syncMode = 'kv-cached';
+  } else if (lastGoodPayload) {
+    syncMode = 'memory-cached-fallback';
   }
 
+  const fallbackSource = kvSnapshot || lastGoodPayload;
   const liveReviews = Array.isArray(liveData?.reviews)
     ? (liveData.reviews as Array<Record<string, unknown>>).map(normalizePlaceReview)
     : [];
 
-  const merged = mergeReviews(baseline.reviews, kvSnapshot?.reviews, liveReviews);
-  const rating =
-    typeof liveData?.rating === 'number'
+  const merged = mergeReviews(baseline.reviews, fallbackSource?.reviews, liveReviews);
+  const rawRating =
+    typeof liveData?.rating === 'number' && Number.isFinite(liveData.rating)
       ? liveData.rating
-      : kvSnapshot?.rating || baseline.rating;
+      : typeof fallbackSource?.rating === 'number' && Number.isFinite(fallbackSource.rating)
+      ? fallbackSource.rating
+      : baseline.rating;
+  const rating = Math.min(5, Math.max(0, Number(rawRating)));
+
   const totalReviews =
-    typeof liveData?.userRatingCount === 'number'
-      ? Math.max(liveData.userRatingCount, merged.length)
-      : Math.max(kvSnapshot?.totalReviews || 0, baseline.totalReviews, merged.length);
+    typeof liveData?.userRatingCount === 'number' && Number.isFinite(liveData.userRatingCount) && liveData.userRatingCount >= 0
+      ? Math.round(liveData.userRatingCount)
+      : typeof fallbackSource?.totalReviews === 'number' && Number.isFinite(fallbackSource.totalReviews)
+      ? fallbackSource.totalReviews
+      : Math.max(baseline.totalReviews, merged.length);
 
   const displayName = (liveData?.displayName as { text?: string } | undefined)?.text;
   const payload: ReviewsPayload = {
     placeId,
-    placeName: displayName || baseline.placeName,
+    placeName: displayName || fallbackSource?.placeName || baseline.placeName,
     rating: Number(rating.toFixed(1)),
     totalReviews,
-    googleMapsUrl: String(liveData?.googleMapsUri || baseline.googleMapsUrl),
+    googleMapsUrl: String(liveData?.googleMapsUri || fallbackSource?.googleMapsUrl || baseline.googleMapsUrl),
     writeReviewUrl: `https://search.google.com/local/writereview?placeid=${encodeURIComponent(placeId)}`,
-    syncedAt: liveData ? new Date().toISOString() : kvSnapshot?.syncedAt || baseline.baselineCapturedAt,
+    syncedAt: liveData ? new Date().toISOString() : fallbackSource?.syncedAt || baseline.baselineCapturedAt,
     syncMode,
     apiKeyConfigured: Boolean(apiKey),
     persistentStoreConfigured: Boolean(getKvConfig()),
-    nextScheduledSync: 'Daily at 06:00 UTC via Vercel Cron',
+    nextScheduledSync: '15-min cached API revalidation + Daily 06:00 UTC Vercel Cron',
     syncNote:
-      syncError ||
-      (liveData
-        ? 'Live Google Places API (New) sync active (merges up to 5 Google API reviews with verified profile baseline).'
-        : 'Serving verified Google Business Profile snapshot.'),
+      syncError
+        ? `Serving fallback snapshot (${syncMode}): ${syncError}`
+        : liveData
+        ? 'Live Google Places API (New) sync active (rating & total review count fetched directly from Google).'
+        : 'Serving verified Google Business Profile snapshot.',
     reviews: merged,
   };
 
   if (liveData) {
+    lastGoodPayload = payload;
     await writeKvSnapshot(payload);
+    memoryFetchedAt = now;
+  } else {
+    // Shorter retry window on transient API failure so recovery happens promptly
+    memoryFetchedAt = now - (MEMORY_TTL_MS - ERROR_RETRY_MS);
   }
   memoryCache = payload;
-  memoryFetchedAt = now;
   return payload;
 }

@@ -194,7 +194,7 @@ export const APR_COMPANY_PROJECTS = [
     name: 'Gosai Bazar Enclave (Gyanpur)',
     shortName: 'Gosai Bazar, Gyanpur',
     location: 'Gosai Bazar, Near Gyanpur District HQ',
-    rate: 1000,
+    rate: 951,
     badge: 'Most Affordable',
     badgeClass: 'budget',
     category: 'gyanpur',
@@ -203,7 +203,7 @@ export const APR_COMPANY_PROJECTS = [
     water: 'Available',
     registry: 'Immediate Registry Available',
     highlights: [
-      'Only ₹1,000 / Sq. Ft. — Lowest Entry Rate in the District',
+      'Only ₹951 / Sq. Ft. — Lowest Entry Rate in the District',
       'Close to Gyanpur District Administrative Headquarters',
       'Colleges, district courts, and healthcare facilities nearby',
       'High return potential as Gyanpur corridor expands',

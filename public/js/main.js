@@ -4,7 +4,7 @@
     { n: 'Kansraipur Bhadohi', r: 2300, u: '/projects/kanshraipur/' },
     { n: 'Ugapur Bhadohi', r: 1300, u: '/projects/ugapur-bhadohi/' },
     { n: 'Chauri Bazar', r: 1300, u: '/projects/chauri-bazar/' },
-    { n: 'Gosai Bazar Gyanpur', r: 1000, u: '/projects/gosai-bazar-gyanpur/' },
+    { n: 'Gosai Bazar Gyanpur', r: 951, u: '/projects/gosai-bazar-gyanpur/' },
     { n: 'Parjapatpur Bhadohi', r: 1200, u: '/projects/parjapatpur-bhadohi/' }
   ];
 

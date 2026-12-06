@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { X, PhoneCall, CheckCircle2, ShieldCheck } from 'lucide-react';
+import { trackGaEvent } from '@/lib/analytics';
 
 interface CallbackModalProps {
   isOpen: boolean;
@@ -49,6 +50,7 @@ export default function CallbackModal({ isOpen, onClose, property }: CallbackMod
       if (!res.ok) {
         setError(data.error || 'Could not submit enquiry.');
       } else {
+        trackGaEvent('property_enquiry', { property_code: property.property_code });
         setSuccessMsg(
           data.message ||
             'Your enquiry has been submitted successfully. Our property team will contact you soon.'

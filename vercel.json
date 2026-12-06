@@ -48,6 +48,16 @@
       "permanent": true
     },
     {
+      "source": "/projects/kansraipur",
+      "destination": "/projects/kanshraipur/",
+      "permanent": true
+    },
+    {
+      "source": "/projects/kansraipur/",
+      "destination": "/projects/kanshraipur/",
+      "permanent": true
+    },
+    {
       "source": "/project-ugapur.html",
       "destination": "/projects/ugapur-bhadohi/",
       "permanent": true
@@ -85,6 +95,24 @@
           "key": "Cache-Control",
           "value": "public, max-age=604800, stale-while-revalidate=86400"
         }
+      ]
+    },
+    {
+      "source": "/admin/(.*)",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }
+      ]
+    },
+    {
+      "source": "/property-bazaar/(dashboard|login|signup|reset-password)(.*)",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
+      ]
+    },
+    {
+      "source": "/property-submitted(.*)",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
       ]
     }
   ]

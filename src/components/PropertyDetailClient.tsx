@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   PhoneCall,
   Share2,
@@ -12,6 +12,7 @@ import {
   ShieldAlert,
 } from 'lucide-react';
 import CallbackModal from '@/components/CallbackModal';
+import { trackGaEvent } from '@/lib/analytics';
 import type { PublicProperty } from '@/lib/marketplace-queries';
 
 export default function PropertyDetailClient({ property }: { property: PublicProperty }) {
@@ -19,6 +20,15 @@ export default function PropertyDetailClient({ property }: { property: PublicPro
   const [callbackOpen, setCallbackOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    trackGaEvent('property_detail_view', {
+      property_code: property.property_code,
+      locality: property.locality,
+      listing_type: property.listing_type,
+      category: property.category?.slug || 'property',
+    });
+  }, [property.property_code, property.locality, property.listing_type, property.category?.slug]);
 
   // Report state
   const [repName, setRepName] = useState('');

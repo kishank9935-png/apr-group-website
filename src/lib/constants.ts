@@ -97,11 +97,11 @@ export const APR_COMPANY_PROJECTS = [
       'Our most prestigious residential development in Siddhi Vinayak Colony, Rajpura Phase 1. Features wide pitched roads, rapid home construction, and prime urban convenience.',
   },
   {
-    id: 'kanshraipur',
+    id: 'kansraipur',
     href: '/projects/kanshraipur/',
-    name: 'Kanshraipur Township Project',
-    shortName: 'Kanshraipur',
-    location: 'Kanshraipur, Near Bhadohi City Link',
+    name: 'Kansraipur Township Project',
+    shortName: 'Kansraipur',
+    location: 'Kansraipur, Near Bhadohi City Link',
     rate: 2300,
     badge: 'High Appreciation',
     badgeClass: 'hot',
@@ -117,7 +117,7 @@ export const APR_COMPANY_PROJECTS = [
       '100% Freehold Land with Clear Title Deeds',
     ],
     description:
-      'A premium planned plotting project in Kanshraipur. An emerging residential hotspot with clean surroundings, wide avenues, and quick access to top schools and markets.',
+      'A premium planned plotting project in Kansraipur. An emerging residential hotspot with clean surroundings, wide avenues, and quick access to top schools and markets.',
   },
   {
     id: 'ugapur',

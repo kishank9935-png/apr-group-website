@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { AREA_UNITS, LISTING_TYPES } from '@/lib/constants';
+import { trackGaEvent } from '@/lib/analytics';
 import { isValidBhadohiPin, isValidIndianMobile, isBhadohiLocationText } from '@/lib/validators';
 import type { PublicLocation, PublicPropertyCategory } from '@/lib/marketplace-queries';
 
@@ -302,6 +303,10 @@ export default function SellPropertyWizard({
       }
 
       // Redirect ONLY after verified DB success
+      trackGaEvent('property_submission_success', {
+        listing_type: listingType,
+        locality: locality.trim(),
+      });
       router.push(
         `/property-submitted/?code=${encodeURIComponent(data.propertyCode)}&pid=${encodeURIComponent(data.propertyId)}`
       );

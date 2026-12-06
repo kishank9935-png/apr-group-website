@@ -11,29 +11,35 @@ export default function SiteFooter() {
           {/* Brand Column */}
           <div>
             <a href="/" className="inline-block bg-white px-3.5 py-2 rounded-xl mb-4">
-              <img src="/images/apr-group-of-company-logo.png" alt="APR Group Logo" className="h-10 w-auto" />
+              <img
+                src="/images/apr-group-of-company-logo.png"
+                alt="APR Group Logo"
+                width={144}
+                height={48}
+                loading="lazy"
+                className="h-10 w-auto"
+              />
             </a>
             <p className="text-sm text-slate-400 leading-relaxed mb-3">
-              <strong className="text-white">APR GROUP OF COMPANY</strong> offers premier residential plotting projects in Bhadohi and operates <strong className="text-teal-300">Property Bazaar</strong> — Bhadohi&apos;s trusted local real estate marketplace.
+              <strong className="text-white">APR GROUP</strong> offers residential plotting projects across six Bhadohi locations and operates <strong className="text-teal-300">Property Bazaar</strong> — Bhadohi&apos;s local real estate marketplace.
             </p>
             <p className="text-xs text-slate-500">
               Official Website: <span className="text-slate-300 font-semibold">aprgroupbhadohi.com</span>
             </p>
           </div>
 
-          {/* Property Bazaar Links */}
+          {/* Property Bazaar & Guides Links */}
           <div>
             <h4 className="text-white font-bold text-base mb-4 pb-2 relative after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-8 after:h-0.5 after:bg-[#168C91]">
-              Property Bazaar
+              Property Bazaar &amp; Guides
             </h4>
             <ul className="space-y-2.5 text-sm text-slate-400">
               <li><Link href="/property-bazaar/" className="hover:text-teal-300 transition">Marketplace Home</Link></li>
               <li><Link href="/property-bazaar/buy/" className="hover:text-teal-300 transition">Buy Property in Bhadohi</Link></li>
               <li><Link href="/property-bazaar/sell/" className="hover:text-teal-300 transition">Sell / List Property (Zero Fee)</Link></li>
               <li><Link href="/property-bazaar/dashboard/" className="hover:text-teal-300 transition">Seller Dashboard</Link></li>
-              <li><Link href="/property-bazaar/login/" className="hover:text-teal-300 transition">Seller Login</Link></li>
-              <li><Link href="/property-bazaar/signup/" className="hover:text-teal-300 transition">Seller Registration</Link></li>
-              <li><Link href="/admin/property-bazaar/login/" className="hover:text-teal-300 transition">Admin Panel</Link></li>
+              <li><a href="/blog/" className="hover:text-teal-300 transition">Plot Buying Blog</a></li>
+              <li><a href="/contact-us/" className="hover:text-teal-300 transition">Contact Us</a></li>
             </ul>
           </div>
 

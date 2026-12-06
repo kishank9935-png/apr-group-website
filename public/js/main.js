@@ -1,7 +1,7 @@
 (function () {
   var P = [
     { n: 'Rajpura Phase 1', r: 2500, u: '/projects/rajpura-phase-1/' },
-    { n: 'Kanshraipur Bhadohi', r: 2300, u: '/projects/kanshraipur/' },
+    { n: 'Kansraipur Bhadohi', r: 2300, u: '/projects/kanshraipur/' },
     { n: 'Ugapur Bhadohi', r: 1300, u: '/projects/ugapur-bhadohi/' },
     { n: 'Chauri Bazar', r: 1300, u: '/projects/chauri-bazar/' },
     { n: 'Gosai Bazar Gyanpur', r: 1000, u: '/projects/gosai-bazar-gyanpur/' },
@@ -342,6 +342,9 @@
         okEl.textContent = 'Enquiry request prepared. Opening WhatsApp so you can send your details to APR Group.';
         okEl.style.display = 'block';
       }
+      if (typeof window.gtag === 'function') {
+        window.gtag('event', 'contact_form_submit', { form_source: 'contact_page', project_location: proj });
+      }
       window.open(WA + '?text=' + encodeURIComponent(text), '_blank', 'noopener');
     });
   }
@@ -433,6 +436,9 @@
       if (bkOk) {
         bkOk.textContent = 'Enquiry request prepared for ' + proj + '. Opening WhatsApp to send your enquiry to APR Group (no plot is reserved until confirmed by our team).';
         bkOk.style.display = 'block';
+      }
+      if (typeof window.gtag === 'function') {
+        window.gtag('event', 'contact_form_submit', { form_source: 'booking_modal', project_location: proj });
       }
       window.open(WA + '?text=' + encodeURIComponent(waBody), '_blank', 'noopener');
     });

@@ -75,6 +75,7 @@ export default async function PropertyBazaarHomePage() {
               <div className="flex flex-wrap justify-center gap-4 mb-10">
                 <Link
                   href="/property-bazaar/buy/"
+                  data-ga-event="buy_button_click"
                   className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-white text-[#123B68] font-extrabold text-sm hover:bg-sky-50 transition shadow-lg"
                 >
                   <ShoppingBag className="w-4 h-4 text-[#2785A8]" />
@@ -82,6 +83,7 @@ export default async function PropertyBazaarHomePage() {
                 </Link>
                 <Link
                   href="/property-bazaar/sell/"
+                  data-ga-event="sell_button_click"
                   className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-[#168C91] border border-white/25 text-white font-extrabold text-sm hover:bg-[#43877D] transition shadow-lg"
                 >
                   <Tag className="w-4 h-4" />

@@ -54,7 +54,7 @@ export default async function PropertyBazaarHomePage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50">
-      <SiteHeader showBazaarSubnav />
+      <SiteHeader showBazaarSubnav showAdminLink />
 
       <main className="flex-1">
         {/* Hero Section */}

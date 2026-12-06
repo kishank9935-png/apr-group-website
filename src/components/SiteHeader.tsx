@@ -14,6 +14,7 @@ import {
   ShoppingBag,
   Tag,
   LayoutDashboard,
+  ShieldCheck,
 } from 'lucide-react';
 import { APR_COMPANY_PROJECTS, SITE_CONFIG } from '@/lib/constants';
 import { createClient } from '@/lib/supabase/client';
@@ -24,9 +25,13 @@ const NAV_LINK_CLASS = `px-2.5 py-2 rounded-lg text-[13.5px] font-semibold white
 
 interface SiteHeaderProps {
   showBazaarSubnav?: boolean;
+  showAdminLink?: boolean;
 }
 
-export default function SiteHeader({ showBazaarSubnav = false }: SiteHeaderProps) {
+export default function SiteHeader({
+  showBazaarSubnav = false,
+  showAdminLink = false,
+}: SiteHeaderProps) {
   const pathname = usePathname();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [projectsOpen, setProjectsOpen] = useState(false);
@@ -209,6 +214,15 @@ export default function SiteHeader({ showBazaarSubnav = false }: SiteHeaderProps
                     <LayoutDashboard className="w-4 h-4 text-[#123B68]" />
                     <span>Seller Dashboard</span>
                   </Link>
+                  {showAdminLink && (
+                    <Link
+                      href="/admin/property-bazaar/login/"
+                      className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-semibold text-[#123B68] hover:bg-amber-50 border-t border-slate-100 mt-1 pt-2.5"
+                    >
+                      <ShieldCheck className="w-4 h-4 text-amber-600" />
+                      <span>Admin Panel</span>
+                    </Link>
+                  )}
                 </div>
               </div>
             </div>
@@ -303,6 +317,15 @@ export default function SiteHeader({ showBazaarSubnav = false }: SiteHeaderProps
                 >
                   Seller Dashboard
                 </Link>
+                {showAdminLink && (
+                  <Link
+                    href="/admin/property-bazaar/login/"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-amber-500/15 text-amber-200 border border-amber-400/30 hover:bg-amber-500/25 hover:text-white transition"
+                  >
+                    <ShieldCheck className="w-3.5 h-3.5 text-amber-300" />
+                    <span>Admin Panel</span>
+                  </Link>
+                )}
               </div>
               <div className="hidden md:flex items-center gap-3 whitespace-nowrap text-teal-200">
                 <span>Operating Area: Bhadohi, Uttar Pradesh</span>
@@ -407,6 +430,16 @@ export default function SiteHeader({ showBazaarSubnav = false }: SiteHeaderProps
                     <Link href="/property-bazaar/login/" onClick={() => setDrawerOpen(false)} className="block py-1.5 text-sm text-slate-700">
                       Seller Login / Register
                     </Link>
+                    {showAdminLink && (
+                      <Link
+                        href="/admin/property-bazaar/login/"
+                        onClick={() => setDrawerOpen(false)}
+                        className="flex items-center gap-1.5 py-1.5 text-sm font-semibold text-[#123B68]"
+                      >
+                        <ShieldCheck className="w-4 h-4 text-amber-600" />
+                        <span>Admin Panel</span>
+                      </Link>
+                    )}
                   </div>
                 )}
               </div>

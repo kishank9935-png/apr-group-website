@@ -34,7 +34,7 @@ export default function SiteFooter() {
               Property Bazaar &amp; Guides
             </h4>
             <ul className="space-y-2.5 text-sm text-slate-400">
-              <li><Link href="/property-bazaar/" className="hover:text-teal-300 transition">Marketplace Home</Link></li>
+              <li><Link href="/property-bazaar/" className="hover:text-teal-300 transition">Marketplace</Link></li>
               <li><Link href="/property-bazaar/buy/" className="hover:text-teal-300 transition">Buy Property in Bhadohi</Link></li>
               <li><Link href="/property-bazaar/sell/" className="hover:text-teal-300 transition">Sell / List Property (Zero Fee)</Link></li>
               <li><Link href="/property-bazaar/dashboard/" className="hover:text-teal-300 transition">Seller Dashboard</Link></li>

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -16,6 +16,7 @@ import {
   LayoutDashboard,
 } from 'lucide-react';
 import { APR_COMPANY_PROJECTS, SITE_CONFIG } from '@/lib/constants';
+import { createClient } from '@/lib/supabase/client';
 
 interface SiteHeaderProps {
   showBazaarSubnav?: boolean;
@@ -26,8 +27,26 @@ export default function SiteHeader({ showBazaarSubnav = false }: SiteHeaderProps
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [projectsOpen, setProjectsOpen] = useState(false);
   const [bazaarOpen, setBazaarOpen] = useState(false);
+  const [isAdminUser, setIsAdminUser] = useState(false);
 
   const isBazaar = pathname?.startsWith('/property-bazaar') || pathname?.startsWith('/property-submitted');
+
+  useEffect(() => {
+    let active = true;
+    const supabase = createClient();
+    supabase.auth.getSession().then(async ({ data }) => {
+      if (!active || !data.session?.user) return;
+      const { data: roleRow } = await supabase
+        .from('user_roles')
+        .select('role')
+        .eq('user_id', data.session.user.id)
+        .maybeSingle();
+      if (active && roleRow && ['admin', 'super_admin'].includes(String(roleRow.role))) {
+        setIsAdminUser(true);
+      }
+    }).catch(() => {});
+    return () => { active = false; };
+  }, []);
 
   return (
     <>
@@ -159,16 +178,18 @@ export default function SiteHeader({ showBazaarSubnav = false }: SiteHeaderProps
                     className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-semibold text-[#123B68] hover:bg-sky-50"
                   >
                     <Building2 className="w-4 h-4 text-[#2785A8]" />
-                    <span>Marketplace Home</span>
+                    <span>Marketplace</span>
                   </Link>
-                  <Link
-                    href="/property-bazaar/buy/"
-                    data-ga-event="buy_button_click"
-                    className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-semibold text-[#123B68] hover:bg-sky-50"
-                  >
-                    <ShoppingBag className="w-4 h-4 text-[#168C91]" />
-                    <span>Buy Property (Bhadohi)</span>
-                  </Link>
+                  {!isAdminUser && (
+                    <Link
+                      href="/property-bazaar/buy/"
+                      data-ga-event="buy_button_click"
+                      className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-semibold text-[#123B68] hover:bg-sky-50"
+                    >
+                      <ShoppingBag className="w-4 h-4 text-[#168C91]" />
+                      <span>Buy Property (Bhadohi)</span>
+                    </Link>
+                  )}
                   <Link
                     href="/property-bazaar/sell/"
                     data-ga-event="sell_button_click"
@@ -250,16 +271,18 @@ export default function SiteHeader({ showBazaarSubnav = false }: SiteHeaderProps
                     pathname === '/property-bazaar' ? 'bg-white/20 text-white' : 'text-slate-200 hover:bg-white/10'
                   }`}
                 >
-                  Marketplace Home
+                  Marketplace
                 </Link>
-                <Link
-                  href="/property-bazaar/buy/"
-                  className={`px-3 py-1.5 rounded-md transition ${
-                    pathname?.startsWith('/property-bazaar/buy') ? 'bg-white/20 text-white' : 'text-slate-200 hover:bg-white/10'
-                  }`}
-                >
-                  Buy Property
-                </Link>
+                {!isAdminUser && (
+                  <Link
+                    href="/property-bazaar/buy/"
+                    className={`px-3 py-1.5 rounded-md transition ${
+                      pathname?.startsWith('/property-bazaar/buy') ? 'bg-white/20 text-white' : 'text-slate-200 hover:bg-white/10'
+                    }`}
+                  >
+                    Buy Property
+                  </Link>
+                )}
                 <Link
                   href="/property-bazaar/sell/"
                   className={`px-3 py-1.5 rounded-md transition ${
@@ -364,11 +387,13 @@ export default function SiteHeader({ showBazaarSubnav = false }: SiteHeaderProps
                 {bazaarOpen && (
                   <div className="pl-4 py-1 space-y-1">
                     <Link href="/property-bazaar/" onClick={() => setDrawerOpen(false)} className="block py-1.5 text-sm text-slate-700">
-                      Marketplace Home
+                      Marketplace
                     </Link>
-                    <Link href="/property-bazaar/buy/" onClick={() => setDrawerOpen(false)} className="block py-1.5 text-sm text-slate-700">
-                      Buy Property
-                    </Link>
+                    {!isAdminUser && (
+                      <Link href="/property-bazaar/buy/" onClick={() => setDrawerOpen(false)} className="block py-1.5 text-sm text-slate-700">
+                        Buy Property
+                      </Link>
+                    )}
                     <Link href="/property-bazaar/sell/" onClick={() => setDrawerOpen(false)} className="block py-1.5 text-sm text-slate-700">
                       Sell / List Property
                     </Link>

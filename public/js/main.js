@@ -172,6 +172,37 @@
     return '<div class="rc"><small>' + label + '</small><strong>' + val + '</strong></div>';
   }
 
+  function showCalcError(msg) {
+    if (!res) return;
+    res.innerHTML = '<div class="bk-msg err" role="alert" style="display:block;margin:0">' + escHtml(msg) + '</div>';
+    res.style.display = 'block';
+  }
+
+  if ($('size') && $('size-custom')) {
+    $('size').addEventListener('change', function () {
+      if ($('size').value) $('size-custom').value = '';
+    });
+    $('size-custom').addEventListener('input', function () {
+      if ($('size-custom').value) $('size').value = '';
+    });
+  }
+  if ($('b1') && $('b1-custom')) {
+    $('b1').addEventListener('change', function () {
+      if ($('b1').value) $('b1-custom').value = '';
+    });
+    $('b1-custom').addEventListener('input', function () {
+      if ($('b1-custom').value) $('b1').value = '';
+    });
+  }
+  if ($('b2') && $('b2-custom')) {
+    $('b2').addEventListener('change', function () {
+      if ($('b2').value) $('b2-custom').value = '';
+    });
+    $('b2-custom').addEventListener('input', function () {
+      if ($('b2-custom').value) $('b2').value = '';
+    });
+  }
+
   document.querySelectorAll('.tab').forEach(function (t) {
     t.addEventListener('click', function () {
       document.querySelectorAll('.tab').forEach(function (x) {
@@ -187,10 +218,12 @@
   if ($('c1')) {
     $('c1').addEventListener('click', function () {
       var i = $('loc').value;
-      var s = +$('size').value;
-      var b = +$('b1').value;
-      if (i === '' || !s || !b) {
-        alert('Please select a project location, plot size, and budget.');
+      var customSize = $('size-custom') ? +$('size-custom').value : 0;
+      var s = customSize > 0 ? Math.round(customSize) : +$('size').value;
+      var customBudget = $('b1-custom') ? +$('b1-custom').value : 0;
+      var b = customBudget > 0 ? customBudget : +$('b1').value;
+      if (i === '' || !s || s < 100 || !b || b < 100000) {
+        showCalcError('Please select a project location, enter or select a valid plot size (minimum 100 sq. ft.), and choose or enter your budget.');
         return;
       }
       var p = P[i];
@@ -199,7 +232,7 @@
         '<h3>Your Plot Price Estimate</h3>' +
         '<div class="rg">' +
         card('Selected Project', p.n) +
-        card('Selected Plot Area', s + ' Sq. Ft.') +
+        card('Selected Plot Area', s.toLocaleString('en-IN') + ' Sq. Ft.') +
         card('Rate Per Sq. Ft.', M(p.r)) +
         card('Estimated Total Price', M(total)) +
         '</div>' +
@@ -215,11 +248,26 @@
     });
   }
 
+  if ($('c1-reset')) {
+    $('c1-reset').addEventListener('click', function () {
+      if ($('loc')) $('loc').value = '';
+      if ($('size')) $('size').value = '';
+      if ($('size-custom')) $('size-custom').value = '';
+      if ($('b1')) $('b1').value = '';
+      if ($('b1-custom')) $('b1-custom').value = '';
+      if (res) {
+        res.innerHTML = '';
+        res.style.display = 'none';
+      }
+    });
+  }
+
   if ($('c2')) {
     $('c2').addEventListener('click', function () {
-      var b = +$('b2').value;
-      if (!b) {
-        alert('Please select your total budget.');
+      var customB = $('b2-custom') ? +$('b2-custom').value : 0;
+      var b = customB > 0 ? customB : +$('b2').value;
+      if (!b || b < 100000) {
+        showCalcError('Please select a preset budget or enter a custom budget (minimum ₹1,00,000).');
         return;
       }
       var html = '<h3>Estimated Plot Area Within ' + M(b) + '</h3><div class="rg">';
@@ -243,16 +291,37 @@
     });
   }
 
+  if ($('c2-reset')) {
+    $('c2-reset').addEventListener('click', function () {
+      if ($('b2')) $('b2').value = '';
+      if ($('b2-custom')) $('b2-custom').value = '';
+      if (res) {
+        res.innerHTML = '';
+        res.style.display = 'none';
+      }
+    });
+  }
+
+  if ($('psize') && $('psize-custom')) {
+    $('psize').addEventListener('change', function () {
+      if ($('psize').value) $('psize-custom').value = '';
+    });
+    $('psize-custom').addEventListener('input', function () {
+      if ($('psize-custom').value) $('psize').value = '';
+    });
+  }
+
   if ($('pcalc')) {
     $('pcalc').addEventListener('click', function () {
-      var s = +$('psize').value;
+      var customP = $('psize-custom') ? +$('psize-custom').value : 0;
+      var s = customP > 0 ? Math.round(customP) : +$('psize').value;
       var r = +$('pcalc').dataset.rate;
-      if (!s) {
-        alert('Please choose a plot size.');
+      if (!s || s < 100) {
+        $('pout').innerHTML = '<span style="color:#B91C1C;font-weight:600">Please choose a preset plot size or enter at least 100 sq. ft.</span>';
         return;
       }
       $('pout').innerHTML =
-        'Estimated price for <b>' + s + ' Sq. Ft.</b>: <b style="color:var(--teal);font-size:1.1rem">' + M(s * r) + '</b>';
+        'Estimated price for <b>' + s.toLocaleString('en-IN') + ' Sq. Ft.</b>: <b style="color:var(--teal);font-size:1.1rem">' + M(s * r) + '</b>';
     });
   }
 

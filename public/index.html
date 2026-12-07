@@ -164,16 +164,16 @@
           <div id="m-loc">
             <div class="fields">
               <div><label for="loc">Select Location</label><select id="loc"><option value="">Choose project location</option></select></div>
-              <div><label for="size">Select Plot Size (Sq. Ft.)</label><select id="size"><option value="">Choose plot size</option></select></div>
-              <div><label for="b1">Your Budget</label><select id="b1"><option value="">Select budget</option></select></div>
+              <div><label for="size">Select Plot Size (Sq. Ft.)</label><select id="size"><option value="">Choose preset size</option></select><input id="size-custom" type="number" min="100" max="50000" step="10" inputmode="numeric" placeholder="Or enter exact sq. ft. (e.g. 1150)" aria-label="Custom plot size in square feet" style="margin-top:8px"></div>
+              <div><label for="b1">Your Budget</label><select id="b1"><option value="">Select preset budget</option></select><input id="b1-custom" type="number" min="100000" max="100000000" step="50000" inputmode="numeric" placeholder="Or enter ₹ budget (e.g. 1250000)" aria-label="Custom budget in rupees" style="margin-top:8px"></div>
             </div>
-            <div class="c" style="margin-top:20px"><button class="btn btn-primary" type="button" id="c1">Calculate Plot Price</button></div>
+            <div class="c" style="margin-top:20px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap"><button class="btn btn-primary" type="button" id="c1">Calculate Plot Price</button><button class="btn btn-soft" type="button" id="c1-reset">Reset</button></div>
           </div>
           <div id="m-bud" style="display:none">
-            <div class="fields" style="grid-template-columns:1fr">
-              <div><label for="b2">Select Your Total Budget</label><select id="b2"><option value="">Choose your budget</option></select></div>
+            <div class="fields" style="grid-template-columns:1fr 1fr">
+              <div><label for="b2">Select Preset Budget</label><select id="b2"><option value="">Choose preset budget</option></select></div><div><label for="b2-custom">Or Enter Custom Budget (₹)</label><input id="b2-custom" type="number" min="100000" max="100000000" step="50000" inputmode="numeric" placeholder="e.g. 1400000"></div>
             </div>
-            <div class="c" style="margin-top:20px"><button class="btn btn-primary" type="button" id="c2">Find Estimated Land Area</button></div>
+            <div class="c" style="margin-top:20px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap"><button class="btn btn-primary" type="button" id="c2">Find Estimated Land Area</button><button class="btn btn-soft" type="button" id="c2-reset">Reset</button></div>
           </div>
           <div class="res" id="res"></div>
           <p style="font-size:12.5px;margin:14px 0 0">Note: Prices and areas shown are estimates based on listed per-square-foot rates. Confirm final plot availability and applicable charges directly with APR Group.</p>
@@ -193,19 +193,19 @@
     <div class="proj-track">
       <picture>
     <source srcset="/images/rajpura-phase-1-residential-plots-1.webp" type="image/webp">
-    <img src="/images/rajpura-phase-1-residential-plots-1.jpg" alt="Rajpura Phase 1 residential plots demarcated with brick boundaries in Bhadohi" width="1200" height="675" decoding="async">
+    <img src="/images/rajpura-phase-1-residential-plots-1.jpg" alt="Rajpura Phase 1 residential plots demarcated with brick boundaries in Bhadohi" width="1200" height="675" decoding="async" loading="lazy">
   </picture>
       <picture>
     <source srcset="/images/rajpura-phase-1-residential-plots-2.webp" type="image/webp">
-    <img src="/images/rajpura-phase-1-residential-plots-2.jpg" alt="Rajpura Phase 1 wide dirt access road and residential plots in Bhadohi" width="1200" height="675" decoding="async">
+    <img src="/images/rajpura-phase-1-residential-plots-2.jpg" alt="Rajpura Phase 1 wide dirt access road and residential plots in Bhadohi" width="1200" height="675" decoding="async" loading="lazy">
   </picture>
       <picture>
     <source srcset="/images/rajpura-phase-1-residential-plots-3.webp" type="image/webp">
-    <img src="/images/rajpura-phase-1-residential-plots-3.jpg" alt="Established homes adjacent to Rajpura Phase 1 plots in Bhadohi" width="1200" height="675" decoding="async">
+    <img src="/images/rajpura-phase-1-residential-plots-3.jpg" alt="Established homes adjacent to Rajpura Phase 1 plots in Bhadohi" width="1200" height="675" decoding="async" loading="lazy">
   </picture>
       <picture>
     <source srcset="/images/rajpura-phase-1-residential-plots-4.webp" type="image/webp">
-    <img src="/images/rajpura-phase-1-residential-plots-4.jpg" alt="Corner plot demarcation and residential surroundings in Rajpura Phase 1 Bhadohi" width="1200" height="675" decoding="async">
+    <img src="/images/rajpura-phase-1-residential-plots-4.jpg" alt="Corner plot demarcation and residential surroundings in Rajpura Phase 1 Bhadohi" width="1200" height="675" decoding="async" loading="lazy">
   </picture>
     </div>
     <button class="proj-nav prev" type="button" aria-label="Previous image">‹</button>
@@ -232,15 +232,15 @@
     <div class="proj-track">
       <picture>
     <source srcset="/images/kansraipur-bhadohi-residential-plots-1.webp" type="image/webp">
-    <img src="/images/kansraipur-bhadohi-residential-plots-1.jpg" alt="Kansraipur Bhadohi residential plots with brick-lined internal road" width="1200" height="675" decoding="async">
+    <img src="/images/kansraipur-bhadohi-residential-plots-1.jpg" alt="Kansraipur Bhadohi residential plots with brick-lined internal road" width="1200" height="675" decoding="async" loading="lazy">
   </picture>
       <picture>
     <source srcset="/images/kansraipur-bhadohi-residential-plots-2.webp" type="image/webp">
-    <img src="/images/kansraipur-bhadohi-residential-plots-2.jpg" alt="Kansraipur Bhadohi plot boundaries and perimeter brick wall" width="1200" height="675" decoding="async">
+    <img src="/images/kansraipur-bhadohi-residential-plots-2.jpg" alt="Kansraipur Bhadohi plot boundaries and perimeter brick wall" width="1200" height="675" decoding="async" loading="lazy">
   </picture>
       <picture>
     <source srcset="/images/kansraipur-bhadohi-residential-plots-3.webp" type="image/webp">
-    <img src="/images/kansraipur-bhadohi-residential-plots-3.jpg" alt="Kansraipur Bhadohi drainage pipe work and walled residential plot site" width="1200" height="675" decoding="async">
+    <img src="/images/kansraipur-bhadohi-residential-plots-3.jpg" alt="Kansraipur Bhadohi drainage pipe work and walled residential plot site" width="1200" height="675" decoding="async" loading="lazy">
   </picture>
     </div>
     <button class="proj-nav prev" type="button" aria-label="Previous image">‹</button>
@@ -267,19 +267,19 @@
     <div class="proj-track">
       <picture>
     <source srcset="/images/ugapur-bhadohi-residential-plots-1.webp" type="image/webp">
-    <img src="/images/ugapur-bhadohi-residential-plots-1.jpg" alt="Ugapur Bhadohi residential plotting site with wide access road and site office" width="1200" height="675" decoding="async">
+    <img src="/images/ugapur-bhadohi-residential-plots-1.jpg" alt="Ugapur Bhadohi residential plotting site with wide access road and site office" width="1200" height="675" decoding="async" loading="lazy">
   </picture>
       <picture>
     <source srcset="/images/ugapur-bhadohi-residential-plots-2.webp" type="image/webp">
-    <img src="/images/ugapur-bhadohi-residential-plots-2.jpg" alt="Ugapur Bhadohi brick-demarcated residential plots and surrounding buildings" width="1200" height="675" decoding="async">
+    <img src="/images/ugapur-bhadohi-residential-plots-2.jpg" alt="Ugapur Bhadohi brick-demarcated residential plots and surrounding buildings" width="1200" height="675" decoding="async" loading="lazy">
   </picture>
       <picture>
     <source srcset="/images/ugapur-bhadohi-residential-plots-3.webp" type="image/webp">
-    <img src="/images/ugapur-bhadohi-residential-plots-3.jpg" alt="Ugapur Bhadohi entrance gate pillars and road width inspection" width="1200" height="675" decoding="async">
+    <img src="/images/ugapur-bhadohi-residential-plots-3.jpg" alt="Ugapur Bhadohi entrance gate pillars and road width inspection" width="1200" height="675" decoding="async" loading="lazy">
   </picture>
       <picture>
     <source srcset="/images/ugapur-bhadohi-residential-plots-4.webp" type="image/webp">
-    <img src="/images/ugapur-bhadohi-residential-plots-4.jpg" alt="APR Group team measuring plot road width at Ugapur Bhadohi site" width="1200" height="675" decoding="async">
+    <img src="/images/ugapur-bhadohi-residential-plots-4.jpg" alt="APR Group team measuring plot road width at Ugapur Bhadohi site" width="1200" height="675" decoding="async" loading="lazy">
   </picture>
     </div>
     <button class="proj-nav prev" type="button" aria-label="Previous image">‹</button>
@@ -306,11 +306,11 @@
     <div class="proj-track">
       <picture>
     <source srcset="/images/chauri-bazar-bhadohi-residential-plots-1.webp" type="image/webp">
-    <img src="/images/chauri-bazar-bhadohi-residential-plots-1.jpg" alt="Chauri Bazar Bhadohi residential plots with gravel road and brick demarcations" width="1200" height="675" decoding="async">
+    <img src="/images/chauri-bazar-bhadohi-residential-plots-1.jpg" alt="Chauri Bazar Bhadohi residential plots with gravel road and brick demarcations" width="1200" height="675" decoding="async" loading="lazy">
   </picture>
       <picture>
     <source srcset="/images/chauri-bazar-bhadohi-residential-plots-2.webp" type="image/webp">
-    <img src="/images/chauri-bazar-bhadohi-residential-plots-2.jpg" alt="Chauri Bazar Bhadohi plotting site overview with trees and boundary lines" width="1200" height="675" decoding="async">
+    <img src="/images/chauri-bazar-bhadohi-residential-plots-2.jpg" alt="Chauri Bazar Bhadohi plotting site overview with trees and boundary lines" width="1200" height="675" decoding="async" loading="lazy">
   </picture>
     </div>
     <button class="proj-nav prev" type="button" aria-label="Previous image">‹</button>
@@ -689,6 +689,6 @@
     </div>
   </div>
   <script src="/analytics-init.js" defer></script>
-  <script src="/js/main.js?v=20261206c" defer></script>
+  <script src="/js/main.js?v=20261207a" defer></script>
 </body>
 </html>

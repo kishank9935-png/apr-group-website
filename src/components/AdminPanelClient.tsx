@@ -263,7 +263,7 @@ export default function AdminPanelClient({ adminEmail }: { adminEmail?: string }
     );
   }
 
-  const props = data?.properties || [];
+  const props = (data?.properties || []).filter((p) => p.status !== 'deleted');
   const privMap = new Map((data?.privateDetails || []).map((p) => [String(p.property_id), p]));
   const propById = new Map(props.map((p) => [String(p.id), p]));
   const imgsByProp = new Map<string, Array<Record<string, unknown>>>();

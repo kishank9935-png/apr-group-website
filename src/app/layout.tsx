@@ -22,7 +22,12 @@ export const metadata: Metadata = {
     'Plots in Kansraipur Bhadohi',
     'Land for Sale in Bhadohi',
   ],
-  ...(gscToken ? { verification: { google: gscToken } } : {}),
+  verification: {
+    ...(gscToken ? { google: gscToken } : {}),
+    other: {
+      'msvalidate.01': '1771EDC6C09AAC5C02431E8A4CFFBE13',
+    },
+  },
   openGraph: {
     type: 'website',
     locale: 'en_IN',

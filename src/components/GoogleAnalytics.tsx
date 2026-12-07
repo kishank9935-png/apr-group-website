@@ -16,15 +16,23 @@ function GaPageAndClickTracker() {
     const urlPath = qs ? `${pathname}?${qs}` : pathname || '/';
     if (lastTrackedRef.current === urlPath) return;
 
-    const w = window as unknown as { gtag?: (...args: unknown[]) => void };
-    if (typeof w.gtag === 'function') {
-      lastTrackedRef.current = urlPath;
-      w.gtag('event', 'page_view', {
-        page_path: urlPath,
-        page_location: window.location.href,
-        page_title: document.title,
-      });
+    const w = window as unknown as {
+      dataLayer?: unknown[];
+      gtag?: (...args: unknown[]) => void;
+    };
+    w.dataLayer = w.dataLayer || [];
+    if (typeof w.gtag !== 'function') {
+      w.gtag = function gtagProxy() {
+        // eslint-disable-next-line prefer-rest-params
+        w.dataLayer!.push(arguments);
+      };
     }
+    lastTrackedRef.current = urlPath;
+    w.gtag('event', 'page_view', {
+      page_path: urlPath,
+      page_location: window.location.href,
+      page_title: document.title,
+    });
   }, [pathname, searchParams]);
 
   useEffect(() => {

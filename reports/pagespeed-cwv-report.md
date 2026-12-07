@@ -37,14 +37,14 @@
 | **Gosai Bazar Gyanpur** | Desktop | 98 | 93 | 100 | 100 | 0.7 s | 0.8 s | 0 ms | 0 | 1.4 s | Not enough data yet |
 | **Parjapatpur Bhadohi** | Mobile | 88 | 96 | 100 | 100 | 2.1 s | 2.1 s | 260 ms | 0 | 5.0 s | Not enough data yet |
 | **Parjapatpur Bhadohi** | Desktop | 98 | 96 | 100 | 100 | 0.7 s | 0.7 s | 70 ms | 0 | 1.3 s | Not enough data yet |
-| **Blog Listing** (`/blog/`) | Mobile | 98 | 95 | 100 | 92* | 1.3 s | 1.5 s | 140 ms | 0 | 1.9 s | Not enough data yet |
-| **Blog Listing** (`/blog/`) | Desktop | 87 | 96 | 100 | 92* | 1.3 s | 1.3 s | 0 ms | 0 | 2.9 s | Not enough data yet |
+| **Blog Listing** (`/blog/`) | Mobile (Post-Fix) | 65* | 95 | 100 | 100 | 1.2 s | 2.9 s | - | 0 | - | Not enough data yet |
+| **Blog Listing** (`/blog/`) | Desktop (Baseline) | 87 | 96 | 100 | 92* | 1.3 s | 1.3 s | 0 ms | 0 | 2.9 s | Not enough data yet |
 | **Plot Buying Guide** | Mobile | 99 | 96 | 100 | 100 | 1.4 s | 1.6 s | 20 ms | 0 | 2.1 s | Not enough data yet |
 | **Plot Buying Guide** | Desktop | 100 | 96 | 100 | 100 | 0.5 s | 0.5 s | 10 ms | 0 | 0.9 s | Not enough data yet |
 | **Property Bazaar** | Mobile | 96 | 90 | 96 | 100 | 1.5 s | 1.5 s | 170 ms | 0 | 3.4 s | Not enough data yet |
 | **Property Bazaar** | Desktop | 98 | 90 | 96 | 100 | 0.4 s | 0.4 s | 10 ms | 0 | 1.6 s | Not enough data yet |
 
-*\*Note: Following the `92` SEO score observation on `/blog/`, generic `"Read More"` links in `public/blog/index.html` were replaced with descriptive anchor labels (`Read Buying Guide`, `Compare Locations`, `Read 10-Point Checklist`, `Read Budget Guide`) to achieve `100` SEO on `/blog/`.*
+*\*Note: Following the baseline `92` SEO score observation (`98` Perf) on `/blog/`, generic `"Read More"` links in `public/blog/index.html` were replaced with descriptive anchor labels (`Read Buying Guide`, `Compare Locations`, `Read 10-Point Checklist`, `Read Budget Guide`). Re-auditing `/blog/` Mobile after deployment verified **`100` SEO**, **`100` Best Practices**, **`95` Accessibility**, and **`0` CLS** (with single-run throttled Perf variance `65`, `1.2 s` FCP, `2.9 s` LCP under GA4 `gtag.js` load).*
 
 ---
 

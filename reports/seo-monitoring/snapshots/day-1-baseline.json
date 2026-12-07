@@ -1,0 +1,230 @@
+{
+  "checkedAt": "2026-12-07T04:23:17.798Z",
+  "label": "day-1-baseline",
+  "baseUrl": "https://aprgroupbhadohi.com",
+  "results": [
+    {
+      "path": "/",
+      "status": 200,
+      "xContentTypeOptions": "nosniff",
+      "xFrameOptions": "SAMEORIGIN",
+      "hsts": true,
+      "hasCanonical": true,
+      "hasGscMeta": true,
+      "hasAnalyticsScript": true
+    },
+    {
+      "path": "/about-us/",
+      "status": 200,
+      "xContentTypeOptions": "nosniff",
+      "xFrameOptions": "SAMEORIGIN",
+      "hsts": true,
+      "hasCanonical": true,
+      "hasGscMeta": true,
+      "hasAnalyticsScript": true
+    },
+    {
+      "path": "/projects/",
+      "status": 200,
+      "xContentTypeOptions": "nosniff",
+      "xFrameOptions": "SAMEORIGIN",
+      "hsts": true,
+      "hasCanonical": true,
+      "hasGscMeta": true,
+      "hasAnalyticsScript": true
+    },
+    {
+      "path": "/projects/rajpura-phase-1/",
+      "status": 200,
+      "xContentTypeOptions": "nosniff",
+      "xFrameOptions": "SAMEORIGIN",
+      "hsts": true,
+      "hasCanonical": true,
+      "hasGscMeta": true,
+      "hasAnalyticsScript": true
+    },
+    {
+      "path": "/projects/kanshraipur/",
+      "status": 200,
+      "xContentTypeOptions": "nosniff",
+      "xFrameOptions": "SAMEORIGIN",
+      "hsts": true,
+      "hasCanonical": true,
+      "hasGscMeta": true,
+      "hasAnalyticsScript": true
+    },
+    {
+      "path": "/projects/ugapur-bhadohi/",
+      "status": 200,
+      "xContentTypeOptions": "nosniff",
+      "xFrameOptions": "SAMEORIGIN",
+      "hsts": true,
+      "hasCanonical": true,
+      "hasGscMeta": true,
+      "hasAnalyticsScript": true
+    },
+    {
+      "path": "/projects/chauri-bazar/",
+      "status": 200,
+      "xContentTypeOptions": "nosniff",
+      "xFrameOptions": "SAMEORIGIN",
+      "hsts": true,
+      "hasCanonical": true,
+      "hasGscMeta": true,
+      "hasAnalyticsScript": true
+    },
+    {
+      "path": "/projects/gosai-bazar-gyanpur/",
+      "status": 200,
+      "xContentTypeOptions": "nosniff",
+      "xFrameOptions": "SAMEORIGIN",
+      "hsts": true,
+      "hasCanonical": true,
+      "hasGscMeta": true,
+      "hasAnalyticsScript": true
+    },
+    {
+      "path": "/projects/parjapatpur-bhadohi/",
+      "status": 200,
+      "xContentTypeOptions": "nosniff",
+      "xFrameOptions": "SAMEORIGIN",
+      "hsts": true,
+      "hasCanonical": true,
+      "hasGscMeta": true,
+      "hasAnalyticsScript": true
+    },
+    {
+      "path": "/gallery/",
+      "status": 200,
+      "xContentTypeOptions": "nosniff",
+      "xFrameOptions": "SAMEORIGIN",
+      "hsts": true,
+      "hasCanonical": true,
+      "hasGscMeta": true,
+      "hasAnalyticsScript": true
+    },
+    {
+      "path": "/reviews/",
+      "status": 200,
+      "xContentTypeOptions": "nosniff",
+      "xFrameOptions": "SAMEORIGIN",
+      "hsts": true,
+      "hasCanonical": true,
+      "hasGscMeta": true,
+      "hasAnalyticsScript": true
+    },
+    {
+      "path": "/blog/",
+      "status": 200,
+      "xContentTypeOptions": "nosniff",
+      "xFrameOptions": "SAMEORIGIN",
+      "hsts": true,
+      "hasCanonical": true,
+      "hasGscMeta": true,
+      "hasAnalyticsScript": true
+    },
+    {
+      "path": "/blog/guide-to-buying-residential-plots-in-bhadohi/",
+      "status": 200,
+      "xContentTypeOptions": "nosniff",
+      "xFrameOptions": "SAMEORIGIN",
+      "hsts": true,
+      "hasCanonical": true,
+      "hasGscMeta": true,
+      "hasAnalyticsScript": true
+    },
+    {
+      "path": "/blog/best-locations-to-buy-residential-plots-in-bhadohi/",
+      "status": 200,
+      "xContentTypeOptions": "nosniff",
+      "xFrameOptions": "SAMEORIGIN",
+      "hsts": true,
+      "hasCanonical": true,
+      "hasGscMeta": true,
+      "hasAnalyticsScript": true
+    },
+    {
+      "path": "/blog/plot-buying-guide-bhadohi/",
+      "status": 200,
+      "xContentTypeOptions": "nosniff",
+      "xFrameOptions": "SAMEORIGIN",
+      "hsts": true,
+      "hasCanonical": true,
+      "hasGscMeta": true,
+      "hasAnalyticsScript": true
+    },
+    {
+      "path": "/blog/choose-residential-plot-bhadohi/",
+      "status": 200,
+      "xContentTypeOptions": "nosniff",
+      "xFrameOptions": "SAMEORIGIN",
+      "hsts": true,
+      "hasCanonical": true,
+      "hasGscMeta": true,
+      "hasAnalyticsScript": true
+    },
+    {
+      "path": "/contact-us/",
+      "status": 200,
+      "xContentTypeOptions": "nosniff",
+      "xFrameOptions": "SAMEORIGIN",
+      "hsts": true,
+      "hasCanonical": true,
+      "hasGscMeta": true,
+      "hasAnalyticsScript": true
+    },
+    {
+      "path": "/property-bazaar/",
+      "status": 200,
+      "xContentTypeOptions": "nosniff",
+      "xFrameOptions": "SAMEORIGIN",
+      "hsts": true,
+      "hasCanonical": true,
+      "hasGscMeta": true,
+      "hasAnalyticsScript": true
+    },
+    {
+      "path": "/property-bazaar/buy/",
+      "status": 200,
+      "xContentTypeOptions": "nosniff",
+      "xFrameOptions": "SAMEORIGIN",
+      "hsts": true,
+      "hasCanonical": true,
+      "hasGscMeta": true,
+      "hasAnalyticsScript": true
+    },
+    {
+      "path": "/sitemap.xml",
+      "status": 200,
+      "xContentTypeOptions": "nosniff",
+      "xFrameOptions": "SAMEORIGIN",
+      "hsts": true,
+      "sitemapUrls": 23
+    },
+    {
+      "path": "/robots.txt",
+      "status": 200,
+      "xContentTypeOptions": "nosniff",
+      "xFrameOptions": "SAMEORIGIN",
+      "hsts": true
+    },
+    {
+      "path": "/api/reviews/",
+      "status": 200,
+      "xContentTypeOptions": "nosniff",
+      "xFrameOptions": "SAMEORIGIN",
+      "hsts": true,
+      "rating": 5,
+      "totalReviews": 8,
+      "syncMode": "google-places-api-live"
+    },
+    {
+      "path": "/api/properties/public/",
+      "status": 200,
+      "xContentTypeOptions": "nosniff",
+      "xFrameOptions": "SAMEORIGIN",
+      "hsts": true,
+      "leaksPrivateFields": false
+    }
+  ]
+}

@@ -32,8 +32,8 @@ const MONITORED_URLS = [
   '/api/properties/public/',
 ];
 
-function fetchUrl(urlPath) {
-  return new Promise((resolve) => {
+async function fetchUrl(urlPath, attempt = 1) {
+  const res = await new Promise((resolve) => {
     const fullUrl = BASE_URL + urlPath;
     const req = https.get(fullUrl, (res) => {
       const chunks = [];
@@ -48,10 +48,15 @@ function fetchUrl(urlPath) {
       });
     });
     req.on('error', (err) => resolve({ path: urlPath, status: 0, error: err.message, headers: {}, body: '' }));
-    req.setTimeout(15000, () => {
+    req.setTimeout(20000, () => {
       req.destroy(new Error('timeout'));
     });
   });
+  if (res.status === 0 && attempt < 2) {
+    await new Promise((r) => setTimeout(r, 400));
+    return fetchUrl(urlPath, attempt + 1);
+  }
+  return res;
 }
 
 (async () => {

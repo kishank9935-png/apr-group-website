@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-07T04:23:17.798Z",
+  "checkedAt": "2026-12-07T05:05:23.475Z",
   "label": "day-1-baseline",
   "baseUrl": "https://aprgroupbhadohi.com",
   "results": [
@@ -144,6 +144,36 @@
       "hasAnalyticsScript": true
     },
     {
+      "path": "/blog/up-bhulekh-khatauni-registry-checklist-bhadohi/",
+      "status": 200,
+      "xContentTypeOptions": "nosniff",
+      "xFrameOptions": "SAMEORIGIN",
+      "hsts": true,
+      "hasCanonical": true,
+      "hasGscMeta": true,
+      "hasAnalyticsScript": true
+    },
+    {
+      "path": "/blog/bhadohi-plot-rates-locality-comparison-guide/",
+      "status": 200,
+      "xContentTypeOptions": "nosniff",
+      "xFrameOptions": "SAMEORIGIN",
+      "hsts": true,
+      "hasCanonical": true,
+      "hasGscMeta": true,
+      "hasAnalyticsScript": true
+    },
+    {
+      "path": "/blog/buying-vs-selling-property-bhadohi-property-bazaar/",
+      "status": 200,
+      "xContentTypeOptions": "nosniff",
+      "xFrameOptions": "SAMEORIGIN",
+      "hsts": true,
+      "hasCanonical": true,
+      "hasGscMeta": true,
+      "hasAnalyticsScript": true
+    },
+    {
       "path": "/blog/plot-buying-guide-bhadohi/",
       "status": 200,
       "xContentTypeOptions": "nosniff",
@@ -199,7 +229,7 @@
       "xContentTypeOptions": "nosniff",
       "xFrameOptions": "SAMEORIGIN",
       "hsts": true,
-      "sitemapUrls": 23
+      "sitemapUrls": 26
     },
     {
       "path": "/robots.txt",

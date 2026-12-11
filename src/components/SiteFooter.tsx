@@ -11,20 +11,23 @@ export default function SiteFooter() {
           {/* Brand Column */}
           <div>
             <a href="/" className="inline-block bg-white px-3.5 py-2 rounded-xl mb-4">
-              <img
-                src="/images/apr-group-of-company-logo.png"
-                alt="APR Group Logo"
-                width={144}
-                height={48}
-                loading="lazy"
-                className="h-10 w-auto"
-              />
+              <picture>
+                <source srcSet="/images/apr-group-of-company-logo-nav.webp" type="image/webp" />
+                <img
+                  src="/images/apr-group-of-company-logo.png"
+                  alt="APR Group Logo"
+                  width={144}
+                  height={48}
+                  loading="lazy"
+                  className="h-10 w-auto"
+                />
+              </picture>
             </a>
-            <p className="text-sm text-slate-400 leading-relaxed mb-3">
+            <p className="text-sm text-slate-300 leading-relaxed mb-3">
               <strong className="text-white">APR GROUP</strong> offers residential plotting projects across six Bhadohi locations and operates <strong className="text-teal-300">Property Bazaar</strong> — Bhadohi&apos;s local real estate marketplace.
             </p>
-            <p className="text-xs text-slate-500">
-              Official Website: <span className="text-slate-300 font-semibold">aprgroupbhadohi.com</span>
+            <p className="text-xs text-slate-300">
+              Official Website: <span className="text-white font-semibold">aprgroupbhadohi.com</span>
             </p>
           </div>
 
@@ -99,8 +102,8 @@ export default function SiteFooter() {
         </div>
 
         {/* Disclaimer & Copyright */}
-        <div className="pt-6 text-xs text-slate-500 space-y-3">
-          <p className="leading-relaxed text-slate-400/90">
+        <div className="pt-6 text-xs text-slate-300 space-y-3">
+          <p className="leading-relaxed text-slate-300">
             <strong>Marketplace Notice:</strong> Properties displayed on Property Bazaar are listed by independent third-party property owners/sellers unless explicitly labeled as an APR-owned project. APR Group of Company acts as a marketplace facilitator and coordinates buyer enquiries and deals upon seller authorization.
           </p>
           <div className="flex flex-col sm:flex-row justify-between items-center gap-2">

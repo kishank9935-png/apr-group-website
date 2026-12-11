@@ -84,7 +84,7 @@ export default async function PropertyBazaarHomePage() {
                 <Link
                   href="/property-bazaar/sell/"
                   data-ga-event="sell_button_click"
-                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-[#168C91] border border-white/25 text-white font-extrabold text-sm hover:bg-[#43877D] transition shadow-lg"
+                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-[#0D5E63] border border-white/25 text-white font-extrabold text-sm hover:bg-[#43877D] transition shadow-lg"
                 >
                   <Tag className="w-4 h-4" />
                   <span>Sell</span>
@@ -99,10 +99,11 @@ export default async function PropertyBazaarHomePage() {
               className="max-w-4xl mx-auto bg-white rounded-2xl p-4 sm:p-5 shadow-2xl grid grid-cols-1 sm:grid-cols-4 gap-3 text-slate-800"
             >
               <div>
-                <label className="block text-[11px] font-bold uppercase text-slate-500 mb-1">
+                <label htmlFor="pb-locality" className="block text-[11px] font-bold uppercase text-slate-600 mb-1">
                   Bhadohi Locality
                 </label>
                 <select
+                  id="pb-locality"
                   name="locality"
                   className="w-full h-11 px-3 rounded-lg border border-slate-300 text-sm bg-white"
                 >
@@ -116,10 +117,11 @@ export default async function PropertyBazaarHomePage() {
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold uppercase text-slate-500 mb-1">
+                <label htmlFor="pb-category" className="block text-[11px] font-bold uppercase text-slate-600 mb-1">
                   Property Category
                 </label>
                 <select
+                  id="pb-category"
                   name="category"
                   className="w-full h-11 px-3 rounded-lg border border-slate-300 text-sm bg-white"
                 >
@@ -133,10 +135,11 @@ export default async function PropertyBazaarHomePage() {
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold uppercase text-slate-500 mb-1">
+                <label htmlFor="pb-max-budget" className="block text-[11px] font-bold uppercase text-slate-600 mb-1">
                   Max Budget
                 </label>
                 <select
+                  id="pb-max-budget"
                   name="max_budget"
                   className="w-full h-11 px-3 rounded-lg border border-slate-300 text-sm bg-white"
                 >
@@ -166,7 +169,7 @@ export default async function PropertyBazaarHomePage() {
         <section className="py-14 max-w-7xl mx-auto px-4 sm:px-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
             <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-[#168C91]">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#0D5E63]">
                 Live Bhadohi Inventory
               </span>
               <h2 className="text-2xl sm:text-3xl font-extrabold text-[#123B68]">
@@ -175,7 +178,7 @@ export default async function PropertyBazaarHomePage() {
             </div>
             <Link
               href="/property-bazaar/buy/"
-              className="inline-flex items-center gap-1.5 text-sm font-bold text-[#2785A8] hover:text-[#123B68]"
+              className="inline-flex items-center gap-1.5 text-sm font-bold text-[#176484] hover:text-[#123B68]"
             >
               <span>Browse All Available Properties ({latestProps.total})</span>
               <ArrowRight className="w-4 h-4" />
@@ -211,7 +214,7 @@ export default async function PropertyBazaarHomePage() {
                     {CATEGORY_ICONS[cat.slug] || <Building2 className="w-6 h-6 text-[#123B68]" />}
                   </div>
                   <h3 className="text-sm font-bold text-[#123B68] mb-1">{cat.name}</h3>
-                  <span className="text-xs font-semibold text-[#168C91]">
+                  <span className="text-xs font-semibold text-[#0D5E63]">
                     {counts[cat.id] || 0} Available
                   </span>
                 </Link>
@@ -251,7 +254,7 @@ export default async function PropertyBazaarHomePage() {
                 },
               ].map((item) => (
                 <div key={item.step} className="p-6 rounded-2xl bg-slate-50 border border-slate-200">
-                  <div className="text-xs font-extrabold text-[#168C91] uppercase tracking-widest mb-2">
+                  <div className="text-xs font-extrabold text-[#0D5E63] uppercase tracking-widest mb-2">
                     Step {item.step}
                   </div>
                   <h3 className="text-lg font-bold text-[#123B68] mb-2">{item.title}</h3>
@@ -273,7 +276,7 @@ export default async function PropertyBazaarHomePage() {
               <div className="flex flex-wrap gap-3 shrink-0">
                 <Link
                   href="/property-bazaar/signup/"
-                  className="px-6 py-3 rounded-xl bg-[#168C91] hover:bg-[#43877D] text-white font-bold text-sm transition"
+                  className="px-6 py-3 rounded-xl bg-[#0D5E63] hover:bg-[#43877D] text-white font-bold text-sm transition"
                 >
                   Register as Seller
                 </Link>

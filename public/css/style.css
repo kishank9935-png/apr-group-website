@@ -2,12 +2,14 @@
   --navy: #123B68;
   --navy-deep: #0C2847;
   --brand: #2785A8;
-  --brand-hover: #1E6D8B;
+  --brand-ink: #176484;
+  --brand-hover: #135069;
   --teal: #168C91;
-  --teal-hover: #117175;
+  --teal-ink: #0D5E63;
+  --teal-hover: #0A4A4E;
   --sage: #43877D;
-  --wa: #1E9E55;
-  --wa-hover: #178044;
+  --wa: #12713A;
+  --wa-hover: #0D572C;
   --bg: #FFFFFF;
   --soft: #F4F8FB;
   --pale: #E9F3F8;
@@ -122,7 +124,7 @@ p {
 
 .kicker {
   display: block;
-  color: var(--teal);
+  color: var(--teal-ink);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.09em;
@@ -267,7 +269,7 @@ nav li > a.on {
 .sub a span.rate-pill {
   font-size: 12px;
   font-weight: 700;
-  color: var(--teal);
+  color: var(--teal-ink);
 }
 
 .sub a:hover {
@@ -342,7 +344,7 @@ nav li.open .sub {
 }
 
 .btn-brand {
-  background: var(--brand);
+  background: var(--brand-ink);
   color: #FFFFFF;
 }
 
@@ -351,7 +353,7 @@ nav li.open .sub {
 }
 
 .btn-teal {
-  background: var(--teal);
+  background: var(--teal-ink);
   color: #FFFFFF;
 }
 
@@ -485,7 +487,7 @@ a.btn-wa:active,
 }
 
 .frame-caption .rate-text {
-  color: var(--teal);
+  color: var(--teal-ink);
   font-weight: 700;
   font-size: 14.5px;
   white-space: nowrap;
@@ -686,7 +688,7 @@ textarea {
   margin-top: 6px;
   font-size: 13px;
   font-weight: 700;
-  color: var(--brand);
+  color: var(--brand-ink);
 }
 
 .res-actions {
@@ -758,29 +760,40 @@ textarea {
 
 .proj-dots {
   position: absolute;
-  right: 10px;
-  bottom: 10px;
+  right: 8px;
+  bottom: 8px;
   z-index: 4;
   display: flex;
-  gap: 5px;
-  background: rgba(12, 40, 71, 0.68);
-  padding: 4px 8px;
+  gap: 2px;
+  background: rgba(12, 40, 71, 0.72);
+  padding: 2px 6px;
   border-radius: 999px;
 }
 
 .proj-dot {
+  width: 24px;
+  height: 24px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.proj-dot::after {
+  content: '';
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  border: 0;
-  padding: 0;
-  background: rgba(255, 255, 255, 0.5);
-  cursor: pointer;
+  background: rgba(255, 255, 255, 0.58);
+  transition: transform 0.15s ease, background-color 0.15s ease;
 }
 
-.proj-dot.on {
+.proj-dot.on::after {
   background: #FFFFFF;
-  transform: scale(1.2);
+  transform: scale(1.25);
 }
 
 .proj-nav {
@@ -833,13 +846,13 @@ textarea {
 }
 
 .pb-head h3 a:hover {
-  color: var(--brand);
+  color: var(--brand-ink);
   text-decoration: underline;
 }
 
 .price {
   font-size: 0.98rem;
-  color: var(--teal);
+  color: var(--teal-ink);
   font-weight: 700;
   white-space: nowrap;
 }
@@ -1095,7 +1108,7 @@ textarea {
 
 .faq-q span.faq-ico {
   font-size: 18px;
-  color: var(--brand);
+  color: var(--brand-ink);
   flex-shrink: 0;
 }
 
@@ -1113,7 +1126,7 @@ textarea {
 }
 
 .faq-a a {
-  color: var(--brand);
+  color: var(--brand-ink);
   font-weight: 600;
   text-decoration: underline;
 }
@@ -1141,7 +1154,7 @@ textarea {
 .feat-num {
   font-size: 12.5px;
   font-weight: 700;
-  color: var(--teal);
+  color: var(--teal-ink);
   margin-bottom: 8px;
   display: block;
 }
@@ -1169,7 +1182,7 @@ textarea {
   display: inline-block;
   font-size: 12px;
   font-weight: 700;
-  color: var(--brand);
+  color: var(--brand-ink);
   text-transform: uppercase;
   letter-spacing: 0.06em;
   margin-bottom: 8px;
@@ -1260,7 +1273,7 @@ textarea {
 }
 
 .toc a {
-  color: var(--brand);
+  color: var(--brand-ink);
   font-weight: 600;
   font-size: 14px;
 }
@@ -1291,7 +1304,7 @@ textarea {
 }
 
 .article-body a:not(.btn) {
-  color: var(--brand);
+  color: var(--brand-ink);
   font-weight: 600;
   text-decoration: underline;
 }
@@ -1346,7 +1359,7 @@ textarea {
 }
 
 .gal-cap span {
-  color: var(--teal);
+  color: var(--teal-ink);
   font-weight: 700;
   white-space: nowrap;
 }
@@ -1432,7 +1445,7 @@ textarea {
 }
 
 .crumb a {
-  color: var(--brand);
+  color: var(--brand-ink);
   font-weight: 600;
 }
 
@@ -1486,7 +1499,7 @@ tr:last-child td {
 
 .check-list li::before {
   content: '✓';
-  color: var(--teal);
+  color: var(--teal-ink);
   font-weight: 800;
   flex-shrink: 0;
 }
@@ -2007,17 +2020,17 @@ nav li > a.nav-bazaar {
 }
 
 nav li > a.nav-bazaar.on {
-  background: var(--teal);
+  background: var(--teal-ink);
   color: #ffffff;
-  border-color: var(--teal);
+  border-color: var(--teal-ink);
 }
 
 /* Unified hover and keyboard focus style across all main header menu items */
 nav li > a:hover,
 nav li > a:focus-visible {
-  background: var(--teal);
+  background: var(--teal-ink);
   color: #ffffff;
-  border-color: var(--teal);
+  border-color: var(--teal-ink);
 }
 
 nav li > a:focus-visible {
@@ -2078,7 +2091,7 @@ nav li > a:focus-visible {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: var(--teal);
+  color: var(--teal-ink);
   margin-bottom: 4px;
 }
 

@@ -20,7 +20,7 @@ import { APR_COMPANY_PROJECTS, SITE_CONFIG } from '@/lib/constants';
 import { createClient } from '@/lib/supabase/client';
 
 const NAV_LINK_HOVER =
-  'transition-colors duration-150 hover:bg-[#168C91] hover:text-white focus-visible:bg-[#168C91] focus-visible:text-white focus-visible:outline-none';
+  'transition-colors duration-150 hover:bg-[#0D5E63] hover:text-white focus-visible:bg-[#0D5E63] focus-visible:text-white focus-visible:outline-none';
 const NAV_LINK_CLASS = `px-2.5 py-2 rounded-lg text-[13.5px] font-semibold whitespace-nowrap ${NAV_LINK_HOVER}`;
 
 interface SiteHeaderProps {
@@ -87,7 +87,7 @@ export default function SiteHeader({
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-4">
           <a href="/" className="flex items-center shrink-0" aria-label="APR GROUP Homepage">
             <picture>
-              <source srcSet="/images/apr-group-of-company-logo.webp" type="image/webp" />
+              <source srcSet="/images/apr-group-of-company-logo-nav.webp" type="image/webp" />
               <img
                 src="/images/apr-group-of-company-logo.png"
                 alt="APR GROUP Logo"
@@ -136,7 +136,7 @@ export default function SiteHeader({
                       className="flex flex-col px-3 py-2 rounded-lg hover:bg-sky-50 transition"
                     >
                       <span className="text-sm font-semibold text-[#123B68]">{proj.shortName}</span>
-                      <span className="text-xs text-[#168C91] font-medium">
+                      <span className="text-xs text-[#0D5E63] font-medium">
                         ₹{proj.rate.toLocaleString('en-IN')}/sq.ft · {proj.badge}
                       </span>
                     </a>
@@ -173,7 +173,7 @@ export default function SiteHeader({
                 className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-[13.5px] font-bold whitespace-nowrap ${NAV_LINK_HOVER} ${
                   isBazaar
                     ? 'bg-[#123B68] text-white shadow-sm'
-                    : 'bg-teal-50 text-[#168C91] border border-teal-200'
+                    : 'bg-teal-50 text-[#0D5E63] border border-teal-200'
                 }`}
               >
                 <Building2 className="w-4 h-4" />
@@ -235,14 +235,14 @@ export default function SiteHeader({
                 <Link
                   href="/property-bazaar/buy/"
                   data-ga-event="buy_button_click"
-                  className="px-3.5 py-2 rounded-lg text-xs font-bold bg-[#2785A8] text-white hover:bg-[#123B68] transition"
+                  className="px-3.5 py-2 rounded-lg text-xs font-bold bg-[#176484] text-white hover:bg-[#123B68] transition"
                 >
                   Buy
                 </Link>
                 <Link
                   href="/property-bazaar/sell/"
                   data-ga-event="sell_button_click"
-                  className="px-3.5 py-2 rounded-lg text-xs font-bold bg-[#168C91] text-white hover:bg-[#43877D] transition"
+                  className="px-3.5 py-2 rounded-lg text-xs font-bold bg-[#0D5E63] text-white hover:bg-[#43877D] transition"
                 >
                   Sell
                 </Link>
@@ -255,7 +255,7 @@ export default function SiteHeader({
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-3.5 py-2 rounded-lg text-xs font-bold bg-[#25D366] text-white hover:bg-[#1fb858] transition"
+                  className="px-3.5 py-2 rounded-lg text-xs font-bold bg-[#12713A] text-white hover:bg-[#0D572C] transition"
                 >
                   WhatsApp
                 </a>
@@ -406,7 +406,7 @@ export default function SiteHeader({
               <div>
                 <button
                   onClick={() => setBazaarOpen(!bazaarOpen)}
-                  className="w-full flex items-center justify-between px-3 py-2.5 rounded-lg font-bold bg-teal-50 text-[#168C91]"
+                  className="w-full flex items-center justify-between px-3 py-2.5 rounded-lg font-bold bg-teal-50 text-[#0D5E63]"
                 >
                   <span>Property Bazaar</span>
                   <ChevronDown className={`w-4 h-4 transition-transform ${bazaarOpen ? 'rotate-180' : ''}`} />

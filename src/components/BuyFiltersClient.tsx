@@ -88,12 +88,13 @@ export default function BuyFiltersClient({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <div>
-          <label className="block text-[11px] font-bold uppercase text-slate-500 mb-1">
+          <label htmlFor="buy-q" className="block text-[11px] font-bold uppercase text-slate-600 mb-1">
             Keyword / Property ID
           </label>
           <div className="relative">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
             <input
+              id="buy-q"
               type="text"
               value={q}
               onChange={(e) => setQ(e.target.value)}
@@ -104,10 +105,11 @@ export default function BuyFiltersClient({
         </div>
 
         <div>
-          <label className="block text-[11px] font-bold uppercase text-slate-500 mb-1">
+          <label htmlFor="buy-locality" className="block text-[11px] font-bold uppercase text-slate-600 mb-1">
             Location in Bhadohi
           </label>
           <select
+            id="buy-locality"
             value={locality}
             onChange={(e) => setLocality(e.target.value)}
             className="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm bg-white"
@@ -122,10 +124,11 @@ export default function BuyFiltersClient({
         </div>
 
         <div>
-          <label className="block text-[11px] font-bold uppercase text-slate-500 mb-1">
+          <label htmlFor="buy-category" className="block text-[11px] font-bold uppercase text-slate-600 mb-1">
             Property Category
           </label>
           <select
+            id="buy-category"
             value={category}
             onChange={(e) => setCategory(e.target.value)}
             className="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm bg-white"
@@ -140,10 +143,11 @@ export default function BuyFiltersClient({
         </div>
 
         <div>
-          <label className="block text-[11px] font-bold uppercase text-slate-500 mb-1">
+          <label htmlFor="buy-listing-type" className="block text-[11px] font-bold uppercase text-slate-600 mb-1">
             Listing Type
           </label>
           <select
+            id="buy-listing-type"
             value={listingType}
             onChange={(e) => setListingType(e.target.value)}
             className="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm bg-white"
@@ -158,10 +162,11 @@ export default function BuyFiltersClient({
 
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 items-end">
         <div>
-          <label className="block text-[11px] font-bold uppercase text-slate-500 mb-1">
+          <label htmlFor="buy-min-budget" className="block text-[11px] font-bold uppercase text-slate-600 mb-1">
             Min Budget (₹)
           </label>
           <input
+            id="buy-min-budget"
             type="number"
             min="0"
             value={minBudget}
@@ -171,10 +176,11 @@ export default function BuyFiltersClient({
           />
         </div>
         <div>
-          <label className="block text-[11px] font-bold uppercase text-slate-500 mb-1">
+          <label htmlFor="buy-max-budget" className="block text-[11px] font-bold uppercase text-slate-600 mb-1">
             Max Budget (₹)
           </label>
           <input
+            id="buy-max-budget"
             type="number"
             min="0"
             value={maxBudget}
@@ -184,10 +190,11 @@ export default function BuyFiltersClient({
           />
         </div>
         <div>
-          <label className="block text-[11px] font-bold uppercase text-slate-500 mb-1">
+          <label htmlFor="buy-min-size" className="block text-[11px] font-bold uppercase text-slate-600 mb-1">
             Min Size (Sq. Ft.)
           </label>
           <input
+            id="buy-min-size"
             type="number"
             min="0"
             value={minSize}
@@ -197,10 +204,11 @@ export default function BuyFiltersClient({
           />
         </div>
         <div>
-          <label className="block text-[11px] font-bold uppercase text-slate-500 mb-1">
+          <label htmlFor="buy-max-size" className="block text-[11px] font-bold uppercase text-slate-600 mb-1">
             Max Size (Sq. Ft.)
           </label>
           <input
+            id="buy-max-size"
             type="number"
             min="0"
             value={maxSize}
@@ -210,10 +218,11 @@ export default function BuyFiltersClient({
           />
         </div>
         <div className="col-span-2 sm:col-span-1">
-          <label className="block text-[11px] font-bold uppercase text-slate-500 mb-1">
+          <label htmlFor="buy-sort" className="block text-[11px] font-bold uppercase text-slate-600 mb-1">
             Sort By
           </label>
           <select
+            id="buy-sort"
             value={sort}
             onChange={(e) => setSort(e.target.value)}
             className="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm bg-white"

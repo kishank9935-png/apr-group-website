@@ -35,8 +35,8 @@ export default function PropertyCard({ property, onRequestCallback }: PropertyCa
     property.listing_type === 'sale'
       ? 'bg-[#123B68] text-white'
       : property.listing_type === 'rent'
-      ? 'bg-[#168C91] text-white'
-      : 'bg-[#43877D] text-white';
+      ? 'bg-[#0D5E63] text-white'
+      : 'bg-[#2E625B] text-white';
 
   async function handleShare() {
     const shareUrl = `${window.location.origin}/property-bazaar/property/${property.slug}/`;
@@ -117,7 +117,7 @@ export default function PropertyCard({ property, onRequestCallback }: PropertyCa
       {/* Body */}
       <div className="p-5 flex flex-col flex-1">
         <div className="flex items-center justify-between gap-2 mb-1.5">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-[#2785A8]">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-[#176484]">
             {property.category?.name || 'Property'}
           </span>
           <span className="text-[10px] font-semibold text-slate-500">
@@ -150,7 +150,7 @@ export default function PropertyCard({ property, onRequestCallback }: PropertyCa
               <div className="text-[10px] font-bold uppercase text-slate-400">
                 {property.listing_type === 'sale' ? 'Price' : 'Rent / Lease'}
               </div>
-              <div className="text-xl font-extrabold text-[#168C91]">
+              <div className="text-xl font-extrabold text-[#0D5E63]">
                 {formatINR(property.public_price)}
               </div>
             </div>
@@ -172,7 +172,7 @@ export default function PropertyCard({ property, onRequestCallback }: PropertyCa
             <button
               type="button"
               onClick={() => onRequestCallback(property)}
-              className="inline-flex items-center justify-center gap-1 py-2.5 px-3 rounded-xl bg-[#168C91] text-white font-bold text-xs hover:bg-[#43877D] transition"
+              className="inline-flex items-center justify-center gap-1 py-2.5 px-3 rounded-xl bg-[#0D5E63] text-white font-bold text-xs hover:bg-[#43877D] transition"
             >
               <PhoneCall className="w-3.5 h-3.5" />
               <span>Request Callback</span>

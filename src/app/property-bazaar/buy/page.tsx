@@ -70,7 +70,7 @@ export default async function BuyPropertyPage({
       <main className="flex-1 py-10 max-w-7xl w-full mx-auto px-4 sm:px-6 space-y-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-[#168C91]">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#0D5E63]">
               Bhadohi, Uttar Pradesh · Approved Listings Only
             </span>
             <h1 className="text-3xl sm:text-4xl font-extrabold text-[#123B68]">
@@ -82,7 +82,7 @@ export default async function BuyPropertyPage({
           </div>
           <Link
             href="/property-bazaar/sell/"
-            className="px-5 py-2.5 rounded-xl bg-[#168C91] text-white font-bold text-sm hover:bg-[#43877D] transition shrink-0"
+            className="px-5 py-2.5 rounded-xl bg-[#0D5E63] text-white font-bold text-sm hover:bg-[#43877D] transition shrink-0"
           >
             + List Your Property Free
           </Link>

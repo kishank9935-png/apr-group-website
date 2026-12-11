@@ -1,7 +1,24 @@
-import { type NextRequest } from 'next/server';
+import { NextResponse, type NextRequest } from 'next/server';
 import { updateSession } from '@/lib/supabase/middleware';
 
 export async function middleware(request: NextRequest) {
+  const hostHeader = (
+    request.headers.get('x-forwarded-host') ||
+    request.headers.get('host') ||
+    ''
+  )
+    .split(':')[0]
+    .trim()
+    .toLowerCase();
+
+  if (hostHeader === 'www.aprgroupbhadohi.com') {
+    const destination = new URL(
+      `${request.nextUrl.pathname}${request.nextUrl.search}`,
+      'https://aprgroupbhadohi.com'
+    );
+    return NextResponse.redirect(destination, 308);
+  }
+
   const { pathname } = request.nextUrl;
   const needsAuthSession =
     pathname.startsWith('/property-bazaar') ||

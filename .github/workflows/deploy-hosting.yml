@@ -1,0 +1,114 @@
+name: Deploy to Hosting.com (Staging)
+
+on:
+  push:
+    branches:
+      - hosting-migration
+  workflow_dispatch:
+
+concurrency:
+  group: hosting-staging-deploy
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    name: Build Next.js & Deploy to Hosting.com Staging
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies (lockfile)
+        run: npm ci
+
+      - name: Run TypeScript type check
+        run: npx tsc --noEmit
+
+      - name: Build Next.js standalone production bundle
+        env:
+          NODE_ENV: production
+          NEXT_TELEMETRY_DISABLED: '1'
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          NEXT_PUBLIC_SITE_URL: ${{ secrets.STAGING_URL }}
+          NEXT_PUBLIC_HCAPTCHA_SITE_KEY: ${{ secrets.NEXT_PUBLIC_HCAPTCHA_SITE_KEY }}
+          NEXT_PUBLIC_GA_MEASUREMENT_ID: ${{ secrets.NEXT_PUBLIC_GA_MEASUREMENT_ID }}
+        run: npm run build
+
+      - name: Verify and package standalone artifact
+        run: |
+          test -f .next/standalone/server.js
+          test -d .next/static
+          test -d public
+          cp -r .next/static .next/standalone/.next/static
+          cp -r public .next/standalone/public
+          mkdir -p dist-stage
+          tar -czf dist-stage/apr-release.tar.gz -C .next/standalone .
+          ls -lh dist-stage/apr-release.tar.gz
+
+      - name: Configure strict SSH host verification
+        shell: bash
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "${{ secrets.HOSTING_PRIVATE_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "${{ secrets.HOSTING_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+
+      - name: Upload bundle and atomically swap release on Hosting.com
+        env:
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+          HOSTING_HOST: ${{ secrets.HOSTING_HOST }}
+          HOSTING_PORT: ${{ secrets.HOSTING_PORT }}
+          HOSTING_USER: ${{ secrets.HOSTING_USERNAME }}
+          DEPLOY_SHA: ${{ github.sha }}
+        run: |
+          scp -P "$HOSTING_PORT" -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/known_hosts \
+            dist-stage/apr-release.tar.gz \
+            scripts/enhance-worker.mjs \
+            "${HOSTING_USER}@${HOSTING_HOST}:${DEPLOY_PATH}/"
+
+          ssh -p "$HOSTING_PORT" -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/known_hosts \
+            "${HOSTING_USER}@${HOSTING_HOST}" bash -s <<EOF
+          set -euo pipefail
+          cd "$DEPLOY_PATH"
+          mkdir -p apr-env apr-app-tmp
+          mv -f enhance-worker.mjs apr-env/enhance-worker.mjs
+          rm -rf apr-app-tmp && mkdir -p apr-app-tmp
+          tar -xzf apr-release.tar.gz -C apr-app-tmp
+          rm -f apr-release.tar.gz
+          test -f apr-app-tmp/server.js
+          rm -rf apr-app-prev
+          if [ -d apr-app ]; then
+            mv apr-app apr-app-prev
+          fi
+          mv apr-app-tmp apr-app
+          rm -rf apr-app-prev
+          printf '%s\n' "${DEPLOY_SHA}-$(date -u +%s)" > apr-env/.deploy-trigger
+          ls -la apr-app | head -n 12
+          EOF
+
+      - name: Verify live staging routes after worker restart
+        env:
+          STAGING_URL: ${{ secrets.STAGING_URL }}
+        run: |
+          sleep 6
+          for path in "/" "/about-us/" "/projects/" "/projects/rajpura-phase-1/" "/blog/" "/property-bazaar/" "/sitemap.xml" "/robots.txt"; do
+            code=$(curl -k -s -o /dev/null -w "%{http_code}" "${STAGING_URL}${path}")
+            echo "GET ${path} -> HTTP ${code}"
+            test "$code" = "200"
+          done
+
+      - name: Cleanup local SSH material
+        if: always()
+        run: rm -f ~/.ssh/deploy_key ~/.ssh/known_hosts

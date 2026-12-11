@@ -19,8 +19,8 @@
 | **Active Websites on Hosting.com** | `0` active | `My Websites` & `Websites` are empty; 15 deleted historical entries from Nov 2026 (`-14 / 5` counter quirk) |
 | **Disk Space / Available Storage** | `15 GB` (`0 b` used) | 100% free (`15,000,000,000` bytes); no existing site files present to overwrite |
 | **Bandwidth Limit** | Unlimited (`null`) | `0 GB` used |
-| **Node.js Application Support** | **Enabled (`persistentAppsAllowed: true`)** | Subscription JSON + Enhance `Add website -> Deploy from GitHub` confirm persistent Node.js apps; **exact pre-installed Node version (`>= 20.0.0` required by Next.js 15) must be verified after creating the staging site / SSH** |
-| **SSH Availability** | **Enabled (`featureSSH: true`)** | Per-website SSH credentials/port unlock once a site is created in Enhance |
+| **Node.js Application Support** | **Verified Compatible (`20.20.2` – `26.15.0`)** | Verified in Enhance `Advanced -> Worker processes`: supports `Node.js` persistent apps (`Automatic (Production)` auto-restart), selectable versions `20.20.2`, `21.7.3`, `22.24.0`, `23.11.1`, `24.24.0`, `25.9.0`, `26.15.0`, `Stable`, custom startup command, working directory, env vars, and LiteSpeed HTTP Proxy (`/` or blank) on `0.0.0.0:<port>` |
+| **SSH Availability** | **Verified (`ssh -p 22 aprgroup1@69.57.172.186`)** | SSH Key Manager (`Add`), password auth, and Cron Jobs enabled under `Advanced -> SSH and cron` on staging site `aprgroup-staging.bom1.mystaging.site` |
 | **SFTP / FTPS Availability** | **Enabled (`ftpUsers: Unlimited`)** | Per-website FTP/SFTP user management available inside each site |
 | **GitHub / Git Deployment** | **Enabled (`allowGithub: true`)** | Native `GitHub connection` (`/github`) & `Deploy from GitHub` supported; currently unconnected |
 | **Staging Websites** | **Enabled (`3` allowed, `0` used)** | Supports built-in staging preview URL **`*.bom1.mystaging.site`** (zero live DNS risk) |

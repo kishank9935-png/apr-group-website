@@ -1,18 +1,19 @@
-name: Deploy to Hosting.com (Staging)
+name: Deploy to Hosting.com
 
 on:
   push:
     branches:
+      - main
       - hosting-migration
   workflow_dispatch:
 
 concurrency:
-  group: hosting-staging-deploy
+  group: hosting-deploy-${{ github.ref_name }}
   cancel-in-progress: true
 
 jobs:
   build-and-deploy:
-    name: Build Next.js & Deploy to Hosting.com Staging
+    name: Build Next.js & Deploy to Hosting.com (${{ github.ref == 'refs/heads/main' && 'Production' || 'Staging' }})
     runs-on: ubuntu-24.04
     timeout-minutes: 20
 
@@ -39,7 +40,7 @@ jobs:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
-          NEXT_PUBLIC_SITE_URL: ${{ secrets.STAGING_URL }}
+          NEXT_PUBLIC_SITE_URL: ${{ github.ref == 'refs/heads/main' && secrets.PROD_SITE_URL || secrets.STAGING_URL }}
           NEXT_PUBLIC_HCAPTCHA_SITE_KEY: ${{ secrets.NEXT_PUBLIC_HCAPTCHA_SITE_KEY }}
           NEXT_PUBLIC_GA_MEASUREMENT_ID: ${{ secrets.NEXT_PUBLIC_GA_MEASUREMENT_ID }}
         run: npm run build
@@ -67,10 +68,10 @@ jobs:
 
       - name: Upload bundle and atomically swap release on Hosting.com
         env:
-          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+          DEPLOY_PATH: ${{ github.ref == 'refs/heads/main' && secrets.PROD_DEPLOY_PATH || secrets.DEPLOY_PATH }}
           HOSTING_HOST: ${{ secrets.HOSTING_HOST }}
           HOSTING_PORT: ${{ secrets.HOSTING_PORT }}
-          HOSTING_USER: ${{ secrets.HOSTING_USERNAME }}
+          HOSTING_USER: ${{ github.ref == 'refs/heads/main' && secrets.PROD_HOSTING_USERNAME || secrets.HOSTING_USERNAME }}
           DEPLOY_SHA: ${{ github.sha }}
         run: |
           scp -P "$HOSTING_PORT" -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/known_hosts \
@@ -98,14 +99,14 @@ jobs:
           ls -la apr-app | head -n 12
           EOF
 
-      - name: Verify live staging routes after worker restart
+      - name: Verify live routes after worker restart
         env:
-          STAGING_URL: ${{ secrets.STAGING_URL }}
+          VERIFY_URL: ${{ github.ref == 'refs/heads/main' && secrets.PROD_VERIFY_URL || secrets.STAGING_URL }}
         run: |
           sleep 6
           for path in "/" "/about-us/" "/projects/" "/projects/rajpura-phase-1/" "/blog/" "/property-bazaar/" "/sitemap.xml" "/robots.txt"; do
-            code=$(curl -k -s -o /dev/null -w "%{http_code}" "${STAGING_URL}${path}")
-            echo "GET ${path} -> HTTP ${code}"
+            code=$(curl -k -s -o /dev/null -w "%{http_code}" "${VERIFY_URL}${path}")
+            echo "GET ${VERIFY_URL}${path} -> HTTP ${code}"
             test "$code" = "200"
           done
 

@@ -31,9 +31,11 @@ jobs:
         run: npm ci
 
       - name: Run TypeScript type check
+        id: typecheck
         run: npx tsc --noEmit
 
       - name: Build Next.js standalone production bundle
+        id: build
         env:
           NODE_ENV: production
           NEXT_TELEMETRY_DISABLED: '1'
@@ -46,6 +48,7 @@ jobs:
         run: npm run build
 
       - name: Verify and package standalone artifact
+        id: package
         run: |
           test -f .next/standalone/server.js
           test -d .next/static
@@ -67,6 +70,7 @@ jobs:
           chmod 644 ~/.ssh/known_hosts
 
       - name: Upload bundle and atomically swap release on Hosting.com
+        id: swap
         env:
           DEPLOY_PATH: ${{ github.ref == 'refs/heads/main' && secrets.PROD_DEPLOY_PATH || secrets.DEPLOY_PATH }}
           HOSTING_HOST: ${{ secrets.HOSTING_HOST }}
@@ -94,21 +98,97 @@ jobs:
             mv apr-app apr-app-prev
           fi
           mv apr-app-tmp apr-app
-          rm -rf apr-app-prev
           printf '%s\n' "${DEPLOY_SHA}-$(date -u +%s)" > apr-env/.deploy-trigger
           ls -la apr-app | head -n 12
           EOF
 
       - name: Verify live routes after worker restart
+        id: health
         env:
           VERIFY_URL: ${{ github.ref == 'refs/heads/main' && secrets.PROD_VERIFY_URL || secrets.STAGING_URL }}
         run: |
           sleep 6
-          for path in "/" "/about-us/" "/projects/" "/projects/rajpura-phase-1/" "/blog/" "/property-bazaar/" "/sitemap.xml" "/robots.txt"; do
-            code=$(curl -k -s -o /dev/null -w "%{http_code}" "${VERIFY_URL}${path}")
-            echo "GET ${VERIFY_URL}${path} -> HTTP ${code}"
-            test "$code" = "200"
+          for path in "/" "/about-us/" "/projects/" "/projects/rajpura-phase-1/" "/blog/" "/property-bazaar/" "/api/properties/public/" "/api/reviews/" "/sitemap.xml" "/robots.txt"; do
+            ok=0
+            for attempt in 1 2 3; do
+              code=$(curl -k -s -o /dev/null -w "%{http_code}" "${VERIFY_URL}${path}")
+              echo "GET ${VERIFY_URL}${path} (attempt ${attempt}) -> HTTP ${code}"
+              if [ "$code" = "200" ]; then
+                ok=1
+                break
+              fi
+              sleep 3
+            done
+            if [ "$ok" != "1" ]; then
+              echo "::error::Health check failed for ${VERIFY_URL}${path} (last HTTP ${code})"
+              exit 1
+            fi
           done
+
+      - name: Rollback to previous release if health check failed
+        id: rollback
+        if: failure() && steps.swap.outcome == 'success'
+        env:
+          DEPLOY_PATH: ${{ github.ref == 'refs/heads/main' && secrets.PROD_DEPLOY_PATH || secrets.DEPLOY_PATH }}
+          HOSTING_HOST: ${{ secrets.HOSTING_HOST }}
+          HOSTING_PORT: ${{ secrets.HOSTING_PORT }}
+          HOSTING_USER: ${{ github.ref == 'refs/heads/main' && secrets.PROD_HOSTING_USERNAME || secrets.HOSTING_USERNAME }}
+          VERIFY_URL: ${{ github.ref == 'refs/heads/main' && secrets.PROD_VERIFY_URL || secrets.STAGING_URL }}
+          DEPLOY_SHA: ${{ github.sha }}
+        run: |
+          echo "::warning::Health check failed; restoring previous healthy release (apr-app-prev -> apr-app)..."
+          ssh -p "$HOSTING_PORT" -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/known_hosts \
+            "${HOSTING_USER}@${HOSTING_HOST}" bash -s <<EOF
+          set -euo pipefail
+          cd "$DEPLOY_PATH"
+          if [ -d apr-app-prev ]; then
+            rm -rf apr-app-failed
+            if [ -d apr-app ]; then
+              mv apr-app apr-app-failed
+            fi
+            mv apr-app-prev apr-app
+            rm -rf apr-app-failed
+            printf '%s\n' "rollback-${DEPLOY_SHA}-$(date -u +%s)" > apr-env/.deploy-trigger
+          else
+            echo "No apr-app-prev found to restore"
+            exit 1
+          fi
+          EOF
+          sleep 6
+          code=$(curl -k -s -o /dev/null -w "%{http_code}" "${VERIFY_URL}/")
+          echo "Post-rollback GET ${VERIFY_URL}/ -> HTTP ${code}"
+          test "$code" = "200"
+
+      - name: Prune backup release after verified health check
+        if: success() && steps.swap.outcome == 'success'
+        env:
+          DEPLOY_PATH: ${{ github.ref == 'refs/heads/main' && secrets.PROD_DEPLOY_PATH || secrets.DEPLOY_PATH }}
+          HOSTING_HOST: ${{ secrets.HOSTING_HOST }}
+          HOSTING_PORT: ${{ secrets.HOSTING_PORT }}
+          HOSTING_USER: ${{ github.ref == 'refs/heads/main' && secrets.PROD_HOSTING_USERNAME || secrets.HOSTING_USERNAME }}
+        run: |
+          ssh -p "$HOSTING_PORT" -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/known_hosts \
+            "${HOSTING_USER}@${HOSTING_HOST}" "rm -rf '${DEPLOY_PATH}/apr-app-prev'"
+
+      - name: Write deployment status report
+        if: always()
+        env:
+          TARGET_URL: ${{ github.ref == 'refs/heads/main' && secrets.PROD_VERIFY_URL || secrets.STAGING_URL }}
+        run: |
+          {
+            echo "## Hosting.com Deployment Report"
+            echo ""
+            echo "- **Branch:** \`${{ github.ref_name }}\`"
+            echo "- **Commit:** \`${{ github.sha }}\`"
+            echo "- **Target URL:** ${TARGET_URL}"
+            echo "- **TypeScript Check:** \`${{ steps.typecheck.outcome }}\`"
+            echo "- **Production Build:** \`${{ steps.build.outcome }}\`"
+            echo "- **Artifact Upload & Swap:** \`${{ steps.swap.outcome }}\`"
+            echo "- **Live Health Check:** \`${{ steps.health.outcome }}\`"
+            if [ "${{ steps.rollback.outcome }}" != "skipped" ]; then
+              echo "- **Automatic Rollback Triggered:** \`${{ steps.rollback.outcome }}\` (previous healthy live release restored)"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Cleanup local SSH material
         if: always()

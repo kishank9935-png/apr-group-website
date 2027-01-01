@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="APR GROUP">
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+  <!-- Stepped architectural skyline matching APR brand mark -->
+  <path d="M13 33V19l6-3v17h-6z" fill="#123B68"/>
+  <path d="M21 33V12l8-4v25h-8z" fill="#0079B3"/>
+  <path d="M31 33V6l12 5v22h-12z" fill="#123B68"/>
+  <path d="M43 11l8 4v18h-8V11z" fill="#009792"/>
+  <!-- Clean white cutout beneath roof chevron -->
+  <polygon points="8,35 32,23 56,35 56,38 8,38" fill="#FFFFFF"/>
+  <!-- Crisp house roof accent -->
+  <path d="M10 34l22-11 22 11" fill="none" stroke="#123B68" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Bold APR Monogram -->
+  <text x="32" y="54" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-weight="900" font-size="19.5" letter-spacing="0.4">
+    <tspan fill="#123B68">A</tspan><tspan fill="#0079B3">P</tspan><tspan fill="#009792">R</tspan>
+  </text>
+</svg>

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Script from 'next/script';
 import GoogleAnalytics from '@/components/GoogleAnalytics';
 import './globals.css';
 
@@ -53,6 +54,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-screen antialiased bg-slate-50 text-slate-800">
         {children}
         <GoogleAnalytics />
+        <Script src="/js/new-year-2027.js?v=20270101" strategy="afterInteractive" />
       </body>
     </html>
   );
